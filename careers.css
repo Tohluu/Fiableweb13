@@ -1,0 +1,54 @@
+.careers-page { font-size:1rem; }
+.careers-page .eyebrow { font-size:.875rem; }
+.careers-hero { padding:64px 0; background:#edf4ff; border-block-end:1px solid var(--line); }
+.careers-hero-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:64px; align-items:center; }
+.careers-hero h1 { margin:12px 0 24px; font-size:clamp(2.5rem,5vw,4.5rem); }
+.careers-hero p { max-inline-size:600px; font-size:1.125rem; }
+.careers-hero .btn { margin-block-start:12px; font-size:1rem; }
+.careers-facts { display:grid; margin:0; padding:28px; gap:22px; background:white; border:1px solid #c4d7f2; }
+.careers-facts div + div { padding-block-start:20px; border-block-start:1px solid var(--line); }
+.careers-facts dt { font-size:.875rem; color:var(--muted); }
+.careers-facts dd { margin:4px 0 0; font-size:1.25rem; font-weight:650; }
+.careers-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; align-items:start; }
+.careers-details h2 { font-size:2.25rem; margin-block-start:12px; }
+.careers-details h3 { margin-block-start:30px; font-size:1.25rem; }
+.careers-details ul { padding-inline-start:22px; }
+.careers-details li { margin-block:10px; }
+.careers-next { padding:22px; margin-block:28px; border-inline-start:3px solid var(--blue); background:#f3f7fc; }
+.careers-next h3 { margin-block-start:0; }
+.careers-other { padding-block-start:24px; border-block-start:1px solid var(--line); }
+.careers-other a,.careers-privacy a { color:var(--blue); text-decoration:underline; }
+.rider-application { scroll-margin-top:105px; padding:30px; border:1px solid var(--line); background:white; box-shadow:var(--shadow); }
+.rider-application h2 { margin:0 0 12px; font-size:1.75rem; }
+.rider-application .form-intro { color:var(--muted); margin:0 0 24px; }
+.rider-application label,.rider-application legend { font-size:1rem; font-weight:600; }
+.rider-application input,.rider-application select,.rider-application textarea { font-size:1rem; inline-size:100%; min-block-size:46px; margin:6px 0 0; }
+.rider-application .field { margin-block-end:20px; }
+.rider-application .optional,.rider-application .field-help { font-size:.875rem; font-weight:400; color:var(--muted); }
+.rider-application .field-help { margin:6px 0 0; }
+.rider-application fieldset { min-inline-size:0; padding:0; margin:0 0 22px; border:0; }
+.rider-application legend { padding:0; margin-block-end:8px; }
+.rider-application .yes-no { display:flex; gap:12px; }
+.rider-application .yes-no label { display:flex; align-items:center; gap:8px; min-block-size:46px; padding:10px 18px; margin:0; border:1px solid #bfc8d1; border-radius:3px; font-weight:400; }
+.rider-application input[type=radio],.rider-application input[type=checkbox] { inline-size:20px; block-size:20px; min-block-size:20px; margin:0; padding:0; accent-color:var(--blue); flex-shrink:0; }
+.rider-application .consent-label { display:flex; align-items:flex-start; gap:12px; font-weight:400; font-size:.875rem; line-height:1.6; }
+.rider-application .consent-label input { margin-block-start:3px; }
+.rider-application .btn { inline-size:100%; font-size:1rem; min-block-size:48px; }
+.rider-application .btn:disabled { opacity:.65; cursor:wait; }
+.careers-privacy { margin-block:22px; padding:18px; background:#f3f7fc; font-size:.875rem; scroll-margin-top:100px; }
+.careers-privacy h3 { margin:0 0 8px; font-size:1rem; }
+.careers-privacy p { margin:0; }
+.application-message { padding:16px; margin-block:18px; border:1px solid #b42318; color:#921f16; background:#fff5f3; overflow-wrap:anywhere; }
+.application-success { border-color:#177345; color:#125331; background:#effaf3; }
+.application-message h3 { margin:0 0 10px; font-size:1.25rem; }
+.application-message p { margin:0; }
+.application-honeypot { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.careers-page [hidden] { display:none!important; }
+@media(max-width:1000px) { .careers-hero-grid,.careers-layout { gap:32px; } }
+@media(max-width:760px) {
+ .careers-hero { padding:40px 0; }
+ .careers-hero-grid,.careers-layout { grid-template-columns:1fr; }
+ .careers-facts { padding:22px; }
+ .rider-application { padding:24px 20px; }
+ .careers-page .whatsapp-contact { display:none; }
+}

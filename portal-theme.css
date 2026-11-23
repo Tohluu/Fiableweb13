@@ -1,0 +1,89 @@
+/* Portal appearance extends the shared website theme without changing workflows. */
+.portal-topbar-actions { display:flex; align-items:center; justify-content:flex-end; gap:16px; min-inline-size:0; }
+body[data-portal] .topbar > div { min-inline-size:0; }
+body[data-portal] .topbar > .portal-topbar-actions { flex-shrink:0; }
+.portal-auth-appearance { display:flex; justify-content:flex-end; padding:16px 24px 0; }
+body[data-portal="vendor"] .auth-screen { min-block-size:calc(100vh - 60px); }
+body[data-portal="admin-login"] .admin-login-brand { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+body[data-portal] .theme-toggle { box-sizing:border-box; }
+body[data-portal="rider"] .portal-topbar-actions { margin-inline-start:auto; }
+
+html[data-theme="dark"] {
+ --bg:var(--theme-page); --surface:var(--theme-surface); --surface-soft:var(--theme-raised);
+ --blue-soft:#192f4c; --border:var(--line); --accent:var(--blue);
+ --success:#a4efc8; --warning:#ffdd92; --danger:#ffb7b1;
+ --rider-blue:var(--blue); --rider-blue-hover:var(--blue-dark);
+ --rider-ink:var(--ink); --rider-muted:var(--muted); --rider-line:var(--line);
+ --rider-bg:var(--theme-page); --rider-soft:var(--theme-raised);
+ --rider-danger:var(--danger); --rider-success:var(--success);
+}
+html[data-theme="dark"] body[data-portal] :is(.auth-screen,.main,.main-content,.rider-auth) { background:var(--theme-page); }
+html[data-theme="dark"] body[data-portal] :is(.sidebar,.topbar,.auth-card,.admin-login-card,.panel,.stat-card,.portal-plan,.side-card,.export-card,.rider-login-card,.rider-dashboard-card,.rider-delivery-card,.rider-modal-content,.rider-modal-header,.rider-photo-preview,.admin-modal-content,.admin-modal-header,.admin-team-modal-dialog,.delivery-modal .modal-content,.cancel-confirm-toast) { background:var(--theme-surface); border-color:var(--line); }
+html[data-theme="dark"] body[data-portal] .portal-shell > .sidebar { background:var(--theme-surface); }
+html[data-theme="dark"] body[data-portal] :is(.nav-item,.close-sidebar,.sidebar-bottom a,.logout-btn) { color:var(--muted); }
+html[data-theme="dark"] body[data-portal] :is(.nav-item:hover,.sidebar-bottom a:hover,.logout-btn:hover,.nav-item.active) { background:var(--theme-raised); color:var(--blue); }
+html[data-theme="dark"] body[data-portal] :is(.avatar,.profile-avatar,.admin-avatar,.rider-badge) { background:#24558b; color:#fff; }
+html[data-theme="dark"] body[data-portal] :is(.progress,.route-preview,.batch-delivery-row,.settings-info-item,.settings-session-info,.vendor-detail-item,.vendor-detail-stats > div,.rider-payment-summary-grid > div,.subscription-revenue-row,.subscription-profit-summary > div,.subscription-year-totals > span,.bulk-assignment-panel,.routing-add-location,.application-card summary,.application-status,.rider-proof-form,.rider-empty-state,.rider-modal-footer,.cancel-confirm-no) { background:var(--theme-raised); border-color:var(--line); color:var(--ink); }
+html[data-theme="dark"] body[data-portal] :is(.vendor-detail-item strong,.vendor-detail-stats strong,.subscription-revenue-row strong,.subscription-year-totals small b,.subscription-year-revenue) { color:var(--ink); }
+html[data-theme="dark"] body[data-portal] :is(.vendor-detail-item span,.vendor-detail-stats span,.routing-area-row small,.routing-location-card small,.routing-directory-empty,.application-meta,.application-details dt,.cancel-confirm-message span) { color:var(--muted); }
+html[data-theme="dark"] body[data-portal] :is(.application-contacts a,.application-expand-label) { color:var(--blue); }
+html[data-theme="dark"] body[data-portal] :is(.admin-table th,.routing-directory-table thead th) { background:var(--theme-raised); color:var(--muted); }
+html[data-theme="dark"] body[data-portal] :is(.admin-table tbody tr:hover,.routing-directory-table tbody tr:nth-child(even)) { background:var(--theme-raised); }
+html[data-theme="dark"] body[data-portal] :is(.routing-zone-label,.rider-delivery-status,.rider-history-status,.rider-status-on_delivery) { background:#193c63; color:#b4d7ff; }
+
+/* Match the specificity of existing portal form and role controls. */
+html[data-theme="dark"] body[data-portal] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] body[data-portal] :is(select,textarea,.form-control),
+html[data-theme="dark"] body[data-portal] .admin-team-role-control .admin-team-role {
+ background:var(--theme-page); color:var(--ink); border-color:#526881;
+}
+html[data-theme="dark"] body[data-portal] :is(input,textarea)::placeholder { color:#a0b1c6; opacity:1; }
+html[data-theme="dark"] body[data-portal] :is(input,select,textarea):focus { border-color:var(--blue); box-shadow:0 0 0 3px rgb(130 186 255 / 18%); }
+html[data-theme="dark"] body[data-portal] .admin-team-role-control .admin-team-role:disabled { background:var(--theme-raised); color:var(--muted); }
+html[data-theme="dark"] body[data-portal] .rider-proof-form input[type="file"]::file-selector-button { background:var(--theme-raised); color:var(--ink); }
+
+/* Keep white button labels on a solid blue, rather than the lighter link colour. */
+html[data-theme="dark"] body[data-portal] :is(.btn,.vendor-view-btn,.order-view-btn,.subscription-view-btn,.rider-view-btn,.rider-edit-btn,.rider-payment-view-btn,.admin-history-view-btn,.admin-team-access,.open-ticket-btn,.rider-logout-btn,.rider-view-order-btn,.rider-modal-close-btn,.rider-history-view-btn,.rider-camera-btn,.rider-modal-close,.admin-modal-close,.modal-close,:where(#adminMenuToggle)) { background:var(--theme-surface); color:var(--ink); border-color:#617b99; }
+html[data-theme="dark"] body[data-portal] :is(.btn:hover,.vendor-view-btn:hover,.order-view-btn:hover,.subscription-view-btn:hover,.rider-view-btn:hover,.rider-edit-btn:hover,.rider-payment-view-btn:hover,.admin-history-view-btn:hover,.admin-team-access:hover,.open-ticket-btn:hover,.rider-logout-btn:hover,.rider-view-order-btn:hover,.rider-modal-close-btn:hover,.rider-history-view-btn:hover,.rider-camera-btn:hover,.rider-modal-close:hover,.admin-modal-close:hover,.password-toggle:hover) { background:var(--theme-raised); color:var(--blue); }
+html[data-theme="dark"] body[data-portal] :is(.btn.primary,.admin-login-btn,.rider-login-btn,.rider-delivery-action-btn,.rider-modal-action-btn) { background:var(--theme-primary); border-color:var(--theme-primary); color:#fff; }
+html[data-theme="dark"] body[data-portal] :is(.btn.primary:hover,.admin-login-btn:hover,.rider-login-btn:hover,.rider-delivery-action-btn:hover,.rider-modal-action-btn:hover) { background:var(--theme-primary-hover); border-color:var(--theme-primary-hover); color:#fff; }
+html[data-theme="dark"] body[data-portal] :is(.btn.danger,.admin-team-delete,.rider-delivery-decline-btn) { background:#3b2025; color:var(--danger); border-color:#a15d62; }
+html[data-theme="dark"] body[data-portal] :is(.btn.danger:hover,.admin-team-delete:hover,.rider-delivery-decline-btn:hover) { background:#512b32; color:#ffd0cc; }
+
+/* Existing operational dialogs use ID selectors, so include those IDs here too. */
+html[data-theme="dark"] body[data-portal] :is(.modal,#orderDetailsModal,#subscriptionDetailsModal,#addRiderModal,#editRiderModal,#riderDetailsModal) :is(.modal-dialog,.modal-header,.modal-close) { background:var(--theme-surface); color:var(--ink); border-color:var(--line); }
+html[data-theme="dark"] body[data-portal] :is(.modal,#orderDetailsModal,#subscriptionDetailsModal,#addRiderModal,#editRiderModal,#riderDetailsModal) .modal-close:hover { background:var(--theme-raised); color:var(--blue); }
+html[data-theme="dark"] body[data-portal] :is(.rider-history-status-delivered,.rider-status-delivered,.rider-delivery-completed,.rider-login-message[data-kind="success"],.admin-team-status.active,.otp-state-badge.verified) { background:#15392d; color:var(--success); border-color:#3a8363; }
+html[data-theme="dark"] body[data-portal] :is(.login-error,.admin-login-error,.rider-login-message:not([data-kind="success"]):not([data-kind="warning"]),.rider-history-status-failed,.rider-history-status-cancelled,.admin-team-status.revoked,.otp-state-badge.failed,:where(#paymentOverviewError)) { background:#3b2025; color:var(--danger); border-color:#a15d62; }
+html[data-theme="dark"] body[data-portal] :is(.rider-login-message[data-kind="warning"],.rider-history-status-returned,.rider-payment-outstanding,.rider-payment-row-outstanding,.otp-state-badge.generated,.ticket-message.internal-note) { background:#3c301b; color:var(--warning); }
+html[data-theme="dark"] body[data-portal] .rider-payment-status.paid { color:var(--success); }
+html[data-theme="dark"] body[data-portal] :is(.rider-payment-status.part_paid,.rider-payment-status.outstanding) { color:var(--warning); }
+html[data-theme="dark"] body[data-portal] .ticket-message { background:var(--theme-raised); }
+html[data-theme="dark"] body[data-portal] :is(.ticket-message.vendor-reply,.ticket-message.admin-reply) { background:#192f4c; }
+html[data-theme="dark"] body[data-portal] .ticket-message.internal-note { background:#3c301b; }
+html[data-theme="dark"] body[data-portal] :is(#routingMessage,#routingTestResult,#routingLocationMessage,#haulageMessage)[data-error="true"] { color:var(--danger); }
+html[data-theme="dark"] body[data-portal] .auth-logo .apex-logo-full { background:#fff; padding:8px; border-radius:6px; mix-blend-mode:normal; }
+/* This code tag is created dynamically by the vendor delivery details template. */
+html[data-theme="dark"] body[data-portal] #deliveryTrackingCodeValue { background:var(--theme-raised)!important; }
+html[data-theme="dark"] body[data-portal] #newTicketError { color:var(--danger)!important; }
+html[data-theme="dark"] body[data-portal] .unit-warning.low { color:var(--warning)!important; }
+html[data-theme="dark"] body[data-portal] :is(.unit-warning.urgent,.unit-warning.exhausted) { color:var(--danger)!important; }
+
+@media(max-width:600px) {
+ .portal-topbar-actions { gap:8px; }
+ .portal-auth-appearance { padding:16px 16px 0; }
+ body[data-portal="vendor"] .user-chip { display:none; }
+ body[data-portal] .topbar-kicker { overflow-wrap:anywhere; }
+ body[data-portal="rider"] .rider-site-header { flex-wrap:wrap; }
+ body[data-portal="rider"] .rider-home-link { max-inline-size:85px; text-align:end; line-height:1.4; }
+ body[data-portal="rider"] .rider-home-link span { display:none; }
+}
+@media(max-width:380px) {
+ body[data-portal="rider"] .rider-site-header { gap:8px; }
+ body[data-portal="rider"] .apex-brand { gap:5px; }
+ body[data-portal="rider"] .apex-brand .apex-brand-name { font-size:18px; }
+ body[data-portal="rider"] .apex-brand .apex-brand-symbol { inline-size:34px; block-size:34px; }
+ body[data-portal="rider"] .rider-home-link { font-size:11px; max-inline-size:63px; }
+ body[data-portal="admin-login"] .apex-brand .apex-brand-name { font-size:19px; }
+ body[data-portal="admin-login"] .apex-brand .apex-brand-symbol { inline-size:34px; block-size:34px; }
+}

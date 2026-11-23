@@ -1,0 +1,81 @@
+/* Shared appearance and controls for the website and portals. */
+:root { color-scheme:light; }
+.theme-toggle {
+ display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+ inline-size:44px; block-size:44px; padding:10px; border:1px solid var(--line,var(--rider-line,#d9dee3));
+ border-radius:50%; background:transparent; color:var(--ink,var(--rider-ink,#14263b)); cursor:pointer;
+}
+.theme-toggle[hidden] { display:none!important; }
+.theme-toggle:hover { background:var(--soft,var(--rider-soft,#f3f7fc)); border-color:var(--blue,var(--rider-blue,#0866d9)); }
+.theme-toggle:focus-visible { outline:3px solid var(--blue,var(--rider-blue,#0866d9)); outline-offset:3px; }
+.theme-toggle svg { inline-size:22px; block-size:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.theme-toggle .theme-sun { display:none; }
+html[data-theme="dark"] .theme-toggle .theme-moon { display:none; }
+html[data-theme="dark"] .theme-toggle .theme-sun { display:block; }
+
+html[data-theme="dark"] {
+ color-scheme:dark;
+ --blue:#82baff; --blue-dark:#a6cfff; --ink:#e7edf6; --muted:#aabbcf;
+ --line:#33465d; --soft:#142337; --white:#111e30; --green:#75d9ac;
+ --shadow:0 8px 26px rgb(0 0 0 / 20%);
+ --theme-page:#0b1422; --theme-surface:#111e30; --theme-raised:#192b42;
+ --theme-navy:#0d2038; --theme-primary:#2169cc; --theme-primary-hover:#1a59af;
+}
+html[data-theme="dark"] body { background:var(--theme-page); color:var(--ink); }
+html[data-theme="dark"] :is(header,.nav-links,footer,.service-strip) { background:var(--theme-surface); border-color:var(--line); }
+html[data-theme="dark"] :is(.hero,.home-page .hero,.page-intro,.careers-hero) { background:linear-gradient(115deg,#101d2f,#152b46); }
+html[data-theme="dark"] :is(.topbar,.workspace-top,.home-batch,.network-panel,.cta-band,.coverage-diagram,.result) { background:var(--theme-navy); color:#e7edf6; }
+html[data-theme="dark"] :is(.workspace-preview,.home-service-card,.batch-example,.careers-facts,.rider-application,.form-box,.form-card,.unit,.rule,.benefit,.value-card,.step,.business-card,.client-testimonial,.location-chip,.tracking-card) { background:var(--theme-surface); border-color:var(--line); }
+html[data-theme="dark"] .plan:not(.plan-growth) { background:var(--theme-surface); border-color:var(--line); }
+html[data-theme="dark"] :is(.home-service-featured,.workspace-stats > div,.workspace-saving,.calculator-explanation,.compare.fiable,.registration-plan-summary,.careers-next,.careers-privacy,.order-example-icon,.icon,.service-card-icon) { background:var(--theme-raised); color:var(--ink); border-color:var(--line); }
+html[data-theme="dark"] :is(.workspace-saving small,.plan:not(.plan-growth) li,.economics,.hero-note) { color:var(--muted); }
+html[data-theme="dark"] :is(.workspace-saving,.home-service-featured) { border-color:#3e6592; }
+html[data-theme="dark"] :is(.workspace-orders li,.faq,.careers-other) { border-color:var(--line); }
+html[data-theme="dark"] :is(input,select,textarea,option) { background:var(--theme-page); color:var(--ink); border-color:#526881; accent-color:var(--blue); }
+html[data-theme="dark"] :is(input,select,textarea)::placeholder { color:#a0b1c6; opacity:1; }
+html[data-theme="dark"] :is(input,select,textarea):focus { border-color:var(--blue); box-shadow:0 0 0 3px rgb(130 186 255 / 18%); }
+html[data-theme="dark"] .rider-application .yes-no label { border-color:#526881; }
+html[data-theme="dark"] .express-options .express-option { border-color:#526881; }
+html[data-theme="dark"] .express-option:has(input:checked) { background:var(--theme-raised); border-color:var(--blue); }
+html[data-theme="dark"] .batch-example select { background:var(--theme-page); }
+html[data-theme="dark"] .btn-primary { background:var(--theme-primary); color:#fff; }
+html[data-theme="dark"] .btn-primary:hover { background:var(--theme-primary-hover); color:#fff; }
+html[data-theme="dark"] .btn-outline { background:transparent; border-color:#617b99; color:var(--ink); }
+html[data-theme="dark"] .btn-outline:hover { background:var(--theme-raised); border-color:var(--blue); color:var(--blue); }
+html[data-theme="dark"] .cta-band .btn-primary { background:var(--theme-primary); color:#fff; }
+html[data-theme="dark"] .business-motion-toggle { background:var(--theme-surface); color:var(--ink); }
+html[data-theme="dark"] .business-card:hover { background:var(--theme-raised); }
+html[data-theme="dark"] .apex-brand .apex-brand-name { color:#e7edf6; }
+html[data-theme="dark"] .apex-brand .apex-brand-symbol { mix-blend-mode:normal; background:#fff; border-radius:7px; padding:3px; }
+html[data-theme="dark"] :is(.status-assigned) { background:#3c301b; color:#ffdd92; }
+html[data-theme="dark"] :is(.status-transit) { background:#183b64; color:#b4d7ff; }
+html[data-theme="dark"] :is(.status-delivered,.application-success,.express-confirmation) { background:#15392d; color:#a4efc8; border-color:#3a8363; }
+html[data-theme="dark"] :is(.application-message:not(.application-success)) { background:#3b2025; color:#ffb7b1; border-color:#a15d62; }
+html[data-theme="dark"] :is(.express-error,.express-confirmation-error,.track-error) { color:#ffb7b1; }
+html[data-theme="dark"] .batch-example-saving { color:#a4efc8; }
+html[data-theme="dark"] .app-install { background:var(--theme-raised); color:var(--ink); border-color:var(--line); }
+html[data-theme="dark"] .app-install .app-install-close { color:var(--ink); }
+html[data-theme="dark"] .app-install button:focus-visible { outline-color:var(--blue); }
+html[data-theme="dark"] :is(.toast,.skip-link) { background:#203c5d; color:#fff; }
+html[data-theme="dark"] :is(.whatsapp-contact,.whatsapp-contact:hover) { background:#0c624b; color:#fff; }
+html[data-theme="dark"] .back-to-top { background:var(--theme-primary); color:#fff; }
+html[data-theme="dark"] .track-timeline li::before { border-color:var(--theme-surface); }
+
+/* The theme button stays outside the menu and available at every screen size. */
+@media(max-width:1100px) {
+ nav.container { position:relative; gap:14px; }
+ nav.container > .menu-btn { display:flex!important; align-items:center; justify-content:center; margin-inline-start:auto; inline-size:44px; block-size:44px; padding:0; border:0; background:transparent; font-size:24px; color:var(--ink); }
+ nav.container > .nav-links { display:none; position:absolute; inset-block-start:100%; inset-inline:0; flex-direction:column; align-items:stretch; gap:0; padding:12px 20px; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); z-index:1000; }
+ nav.container > .nav-links.open { display:flex; }
+ nav.container > .nav-links a { display:block; inline-size:100%; padding:14px; font-size:1rem; }
+ html[data-theme="dark"] nav.container > .nav-links { background:var(--theme-surface); }
+}
+@media(max-width:380px) {
+ nav.container { gap:6px; }
+ nav.container .apex-brand { gap:4px; }
+ nav.container .apex-brand .apex-brand-symbol { inline-size:34px; block-size:34px; }
+ nav.container .apex-brand .apex-brand-name { font-size:19px; }
+}
+@media print {
+ .theme-toggle { display:none!important; }
+}

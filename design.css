@@ -200,3 +200,11 @@ main [id] { scroll-margin-top:105px; }
 }
 @media(max-width:420px) { .network-header { align-items:flex-start; flex-direction:column; gap:5px; } .network-footer { flex-direction:column; gap:8px; } .benefits { grid-template-columns:1fr; } .unit-list { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition:none!important; animation:none!important; } }
+/* Keep the expanded public navigation usable on smaller tablets. */
+@media (min-width:761px) and (max-width:900px) {
+ nav { position:relative; }
+ .menu-btn { display:flex!important; align-items:center; justify-content:center; inline-size:44px; block-size:44px; border:0; background:transparent; font-size:24px; color:var(--blue); }
+ .nav-links { display:none; position:absolute; inset-block-start:86px; inset-inline:0; flex-direction:column; align-items:stretch; gap:0; padding:12px 20px; background:white; border:1px solid var(--line); box-shadow:var(--shadow); z-index:1000; }
+ .nav-links.open { display:flex; }
+ .nav-links a { display:block; inline-size:100%; padding:14px; font-size:1rem; }
+}

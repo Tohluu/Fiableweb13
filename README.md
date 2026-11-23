@@ -10,6 +10,48 @@ for compatibility.
 Run the local app with `python server.py`, then open `http://localhost:8080`.
 Restart the server after changing Python code.
 
+## Light and dark appearance
+
+The moon/sun button switches the public website, vendor portal, admin portal and
+rider portal between light and dark mode, including login and recovery screens.
+It stays available on smaller screens. `theme.js` applies the saved browser preference
+before rendering, follows the device appearance until the visitor chooses a mode,
+and keeps other tabs in sync. Switching still works if browser storage is blocked.
+Shared colours and controls are in `theme.css`; `portal-theme.css` extends them
+to portal navigation, forms, tables, delivery details, payments and dialogs.
+Both vendor login and dashboard controls share the same saved preference and
+stay in sync. Switching modes does not change authentication or application data.
+
+## Careers and rider applications
+
+Open `careers.html` from the public navigation or footer. Apexwings accepts rider
+applications from all areas of Lagos, provides motorcycles and requires a guarantor.
+The page states that there are no other current vacancies. The contact page links
+prospective riders directly to this form.
+
+The form collects contact details (email optional), area, riding experience,
+licence and smartphone status, guarantor availability, start availability and
+optional notes. It records recruitment consent and a confirmation reference;
+identity documents and guarantor personal details are not collected here.
+Failed requests retain the applicant's answers. Retrying the same submission
+does not create a second record.
+
+In **Admin → Rider applications**, owners and administrators with `manage_riders`
+can search, filter and paginate applications, inspect answers, and record New,
+Reviewing, Contacted, Shortlisted, Not selected or Hired statuses. Updates are
+audited and reject outdated concurrent edits. Applications use the existing
+`submissions` collection in JSON or PostgreSQL; no database migration is needed.
+Hiring status does not create a rider login. Create the rider account separately
+after completing your checks. This version does not send recruitment emails;
+applications are reviewed in the dashboard.
+
+Restart `python server.py` after updating the server code. Run
+`python -B tests/rider_application_checks.py` for isolated submission, retry,
+permission, review, concurrency and filtering checks. `--serve` provides a
+temporary preview on port 8097 with test data only.
+Run `node --test tests/rider_application_ui_checks.cjs` for form retries,
+confirmation, double-submit protection, safe rendering and review error handling.
+
 ## Installable Apexwings app
 
 The website includes a web app manifest, branded home screen icons and an install

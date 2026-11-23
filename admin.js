@@ -248,6 +248,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     "admin-subscriptions": "view_finance",
     "admin-payments": "view_finance",
     "admin-riders": "view_riders",
+    "admin-applications": "manage_riders",
     "admin-team": "view_team",
     "admin-tickets": "view_tickets",
     "admin-audit-log": "view_audit_log",
@@ -290,6 +291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     targetView.classList.add("active");
+    if (viewName === "admin-applications" && adminCanView("manage_riders")) window.loadRiderApplications?.();
     if (viewName === "admin-payments" && adminCanView("view_finance")) loadAdminPaymentOverview();
 
     navItems.forEach(item => {

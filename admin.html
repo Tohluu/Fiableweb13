@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<script src="/theme.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Apexwings Admin Portal</title>
 
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="admin.css?v=5">
-  <link rel="stylesheet" href="admin-design.css?v=4">
+  <link rel="stylesheet" href="admin-design.css?v=5">
   <link rel="stylesheet" href="batch-routing.css?v=6">
   <link rel="stylesheet" href="admin-payments.css?v=3">
   <style>
@@ -24,9 +25,11 @@
 <meta name="apple-mobile-web-app-title" content="Apexwings">
 <link rel="stylesheet" href="/app-install.css?v=1">
 <script src="/app-install.js?v=1" defer></script>
+<link rel="stylesheet" href="/theme.css?v=2">
+<link rel="stylesheet" href="/portal-theme.css?v=1">
 </head>
 
-<body class="admin-page-loading">
+<body data-portal="admin" class="admin-page-loading">
 
   <div class="portal-shell">
 
@@ -107,6 +110,15 @@
         >
           <span aria-hidden="true"><svg class="admin-nav-icon"><use href="images/admin-icons.svg#riders"></use></svg></span>
           Riders
+        </button>
+
+        <button
+          class="nav-item"
+          data-admin-view="admin-applications"
+          type="button"
+        >
+          <span aria-hidden="true"><svg class="admin-nav-icon"><use href="images/admin-icons.svg#riders"></use></svg></span>
+          Rider applications
         </button>
 
         <button
@@ -197,6 +209,7 @@
           <strong>Admin Portal</strong>
         </div>
 
+        <div class="portal-topbar-actions">
         <div class="topbar-user">
           <span class="admin-avatar">A</span>
 
@@ -206,6 +219,11 @@
           </div>
         </div>
 
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode" hidden>
+            <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z"></path></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </button>
+        </div>
       </header>
 
 
@@ -1546,6 +1564,23 @@
         <!-- =========================
              SUPPORT TICKETS
         ========================== -->
+        <section class="view" id="view-admin-applications">
+          <div class="section-title">
+            <div><div class="eyebrow">Recruitment</div><h1>Rider applications</h1><p class="muted">Review applicants from across Lagos. Applications do not create rider accounts.</p></div>
+            <a class="btn" href="careers.html" target="_blank" rel="noopener">View careers page</a>
+          </div>
+          <article class="panel applications-panel">
+            <div class="applications-filters">
+              <div><label for="applicationsSearch">Search applications</label><input id="applicationsSearch" type="search" placeholder="Name, phone, email, area or reference" maxlength="120"></div>
+              <div><label for="applicationsStatus">Review status</label><select id="applicationsStatus"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="contacted">Contacted</option><option value="shortlisted">Shortlisted</option><option value="not_selected">Not selected</option><option value="hired">Hired</option></select></div>
+              <button class="btn" id="applicationsRefresh" type="button">Refresh</button>
+            </div>
+            <p id="applicationsMessage" role="status" aria-live="polite">Open this section to load applications.</p>
+            <div id="applicationsList"></div>
+            <div class="applications-pagination"><button class="btn" id="applicationsPrevious" type="button" disabled>Previous</button><span id="applicationsPage"></span><button class="btn" id="applicationsNext" type="button" disabled>Next</button></div>
+          </article>
+        </section>
+
         <section class="view" id="view-admin-tickets">
           <div class="section-title">
             <div>
@@ -2299,7 +2334,8 @@
 
   <!-- Admin JavaScript -->
   <script src="csrf.js"></script>
-  <script src="admin.js?v=31"></script>
+  <script src="admin.js?v=32"></script>
+  <script src="admin-applications.js?v=1"></script>
   <script src="batch-routing.js?v=7"></script>
 
   <!-- =====================================================

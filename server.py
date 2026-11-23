@@ -1664,6 +1664,57 @@ def save_submission(kind, payload):
         return submissions[-1]
 
 
+RIDER_APPLICATION_STATUSES = {"new", "reviewing", "contacted", "shortlisted", "not_selected", "hired"}
+RIDER_APPLICATION_EXPERIENCE = {"none", "under_1", "1_3", "over_3"}
+RIDER_APPLICATION_AVAILABILITY = {"now", "within_2_weeks", "within_month", "discuss"}
+
+
+def rider_application_payload(payload):
+    """Allow only recruitment fields; documents are collected after shortlisting."""
+    result = {}
+    for key, label, limit, required in [
+        ("name", "Full name", 120, True), ("phone", "Phone number", 30, True),
+        ("email", "Email", 160, False), ("area", "Area of residence", 120, True),
+        ("notes", "Additional information", 600, False),
+    ]:
+        value = payload.get(key, "")
+        if not isinstance(value, str) or len(value.strip()) > limit:
+            raise ValueError(f"{label} must be text of no more than {limit} characters.")
+        value = value.strip()
+        if required and not value:
+            raise ValueError(f"{label} is required.")
+        result[key] = value
+    digits = re.sub(r"\D", "", result["phone"])
+    if not re.fullmatch(r"\+?[0-9 ()-]+", result["phone"]) or not 10 <= len(digits) <= 15:
+        raise ValueError("Enter a valid phone or WhatsApp number, including the country code if needed.")
+    result["email"] = result["email"].lower()
+    if result["email"] and not valid_email(result["email"]):
+        raise ValueError("Enter a valid email address or leave it blank.")
+    for key, choices, message in [
+        ("experience", RIDER_APPLICATION_EXPERIENCE, "Choose your riding experience."),
+        ("availability", RIDER_APPLICATION_AVAILABILITY, "Choose when you could start."),
+    ]:
+        value = payload.get(key)
+        if not isinstance(value, str) or value not in choices:
+            raise ValueError(message)
+        result[key] = value
+    for key in ("hasLicence", "hasSmartphone", "hasGuarantor"):
+        if type(payload.get(key)) is not bool:
+            raise ValueError("Answer the licence, smartphone and guarantor questions.")
+        result[key] = payload[key]
+    if not result["hasGuarantor"]:
+        raise ValueError("A guarantor is required. Please apply when you can provide one.")
+    if payload.get("consent") is not True:
+        raise ValueError("Please agree that Apexwings may keep your application and contact you about recruitment.")
+    result["consent"] = True
+    result["consentVersion"] = "rider-recruitment-v1"
+    return result
+
+
+def load_rider_applications():
+    return [item for item in load_json_list(DATA_FILE) if item.get("type") == "rider_application"]
+
+
 def load_deliveries():
     if not stored_exists(DELIVERIES_FILE):
         return []
@@ -5517,6 +5568,67 @@ class FiableHandler(SimpleHTTPRequestHandler):
                 }
                 self._json_response(200, result)
                 return
+            if path == "/api/rider-applications":
+                if payload.get("website"):
+                    raise ValueError("Unable to submit this application. Please refresh and try again.")
+                request_id = payload.get("requestId")
+                if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{20,80}", request_id):
+                    raise ValueError("Please refresh the application form and try again.")
+                application = rider_application_payload(payload)
+                with locked_file(DATA_FILE):
+                    submissions = load_json_list(DATA_FILE)
+                    existing = next((item for item in submissions if item.get("type") == "rider_application"
+                                     and item["data"].get("requestId") == request_id), None)
+                    if existing:
+                        if any(existing["data"].get(key) != value for key, value in application.items()):
+                            self._json_response(409, {"error": "This request was already submitted with different details. Refresh to start a new application."})
+                            return
+                        self._json_response(200, {"reference": existing["data"]["reference"], "message": "Application received."}, headers={"Cache-Control": "no-store"})
+                        return
+                    rate_key = rate_limit_key(self, "rider-application")
+                    if is_login_rate_limited(rate_key):
+                        self._json_response(429, {"error": "Too many application attempts. Please try again in 15 minutes."})
+                        return
+                    record_login_failure(rate_key)
+                    reference = "AW-APP-" + secrets.token_hex(6).upper()
+                    submissions.append({"id": len(submissions) + 1, "type": "rider_application",
+                                        "createdAt": now_iso(), "data": {
+                        **application, "requestId": request_id, "reference": reference,
+                        "status": "new", "consentedAt": now_iso(), "updatedAt": now_iso(),
+                    }})
+                    atomic_write_json(DATA_FILE, submissions)
+                self._json_response(201, {"reference": reference, "message": "Application received."}, headers={"Cache-Control": "no-store"})
+                return
+            if path == "/api/admin/rider-applications/status":
+                admin = require_permission(self, "manage_riders")
+                if not admin:
+                    self._json_response(403, {"error": "You do not have permission to review rider applications."})
+                    return
+                reference = clean(payload.get("reference"), 40)
+                status = payload.get("status")
+                if not isinstance(status, str) or status not in RIDER_APPLICATION_STATUSES:
+                    raise ValueError("Choose a valid application status.")
+                with locked_file(DATA_FILE):
+                    submissions = load_json_list(DATA_FILE)
+                    entry = next((item for item in submissions if item.get("type") == "rider_application"
+                                  and item.get("data", {}).get("reference") == reference), None)
+                    if not entry:
+                        self._json_response(404, {"error": "Application not found."})
+                        return
+                    data = entry["data"]
+                    if payload.get("expectedUpdatedAt") != data.get("updatedAt"):
+                        self._json_response(409, {"error": "This application changed. Refresh it before saving."})
+                        return
+                    previous = data.get("status", "new")
+                    if previous != status:
+                        data.update(status=status, updatedAt=now_iso(), reviewedBy=admin["email"])
+                        atomic_write_json(DATA_FILE, submissions)
+                if previous != status:
+                    append_audit_log(actor_email=admin["email"], actor_role=admin["role"],
+                                     action="rider_application_status_changed", target_type="rider_application",
+                                     target_id=reference, previous=previous, new=status)
+                self._json_response(200, {"message": "Application status saved."})
+                return
             if path in ("/api/vendor", "/api/contact"):
                 name = clean(payload.get("name"), 120)
                 email = clean(payload.get("email"), 160).lower()
@@ -7731,6 +7843,30 @@ class FiableHandler(SimpleHTTPRequestHandler):
         # PROTECT ADMIN DASHBOARD
         # =====================================================
 
+        if request_path == "/api/admin/rider-applications":
+            if not require_permission(self, "manage_riders"):
+                self._json_response(403, {"error": "You do not have permission to review rider applications."})
+                return
+            query = parse_qs(urlparse(self.path).query)
+            search = clean(query.get("search", [""])[0], 120).casefold()
+            status = clean(query.get("status", [""])[0], 30)
+            try:
+                page = max(1, int(query.get("page", ["1"])[0]))
+            except ValueError:
+                page = 1
+            applications = load_rider_applications()
+            filtered = [item for item in reversed(applications)
+                        if (not status or item["data"].get("status") == status)
+                        and (not search or any(search in str(item["data"].get(key, "")).casefold()
+                                               for key in ("reference", "name", "phone", "email", "area")))]
+            pages = max(1, (len(filtered) + 19) // 20)
+            page = min(page, pages)
+            # Request IDs are retry credentials and never need to reach the review UI.
+            rows = [{"createdAt": item["createdAt"], **{key: value for key, value in item["data"].items()
+                     if key != "requestId"}} for item in filtered[(page - 1) * 20:page * 20]]
+            self._json_response(200, {"applications": rows, "total": len(filtered), "page": page, "pages": pages},
+                                headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
+            return
         if request_path == "/api/locations":
             try:
                 config = load_batch_routing()
