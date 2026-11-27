@@ -888,7 +888,7 @@ async function completeDeliveryWithProof(orderId, recipientName, photoFile, extr
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId, recipientName: recipientName.trim(), photo, signature, otp: extraProof.otp, gps: extraProof.gps })
+    body: JSON.stringify({ orderId, recipientName: recipientName.trim(), photo, signature, otp: extraProof.otp, gps: extraProof.gps, scannedCode: extraProof.scannedCode })
   });
   const data = await response.json();
   if (!response.ok) {
@@ -1605,6 +1605,11 @@ function openOrderDetailsModal(delivery) {
 
   /* Add action buttons to modal footer */
 
+  const label = document.createElement('div');
+  label.className = 'delivery-code'; label.id = 'riderDeliveryQr';
+  modalBody.append(label);
+  window.DeliveryCodes?.mount(label, delivery);
+
   const modalFooter =
     document.getElementById(
       "riderModalFooter"
@@ -1631,6 +1636,28 @@ function openOrderDetailsModal(delivery) {
   document.getElementById('riderModalCloseBtn')?.focus();
 
 }
+
+document.getElementById('riderScanDelivery')?.addEventListener('click', async () => {
+  try {
+    const scanned = await window.DeliveryCodes.scan('rider');
+    if (!scanned) return;
+    selectRiderView('deliveries');
+    openOrderDetailsModal(scanned.delivery);
+    const footer = document.getElementById('riderModalFooter');
+    const form = footer?.querySelector('.rider-proof-form');
+    const notice = document.createElement('p');
+    notice.className = 'delivery-scan-confirmed';
+    if (form) {
+      form.dataset.scannedCode = scanned.trackingCode;
+      notice.textContent = 'Label matched: ' + (scanned.delivery.orderRef || scanned.trackingCode) + '. Confirm the recipient and required proof below to complete this delivery.';
+      form.prepend(notice);
+      form.querySelector('input')?.focus();
+    } else {
+      notice.textContent = scanned.status === 'delivered' ? 'This parcel has already been delivered.' : 'Parcel found. Follow its delivery steps before completing it.';
+      footer?.prepend(notice);
+    }
+  } catch (error) {alert(error.message || 'Unable to scan this delivery.');}
+});
 
 /* =====================================================
    CLOSE ORDER DETAILS MODAL
@@ -1811,7 +1838,8 @@ document.addEventListener(
       }
       await completeDeliveryWithProof(orderId, recipientName, photoFile, {
         otp: form.querySelector('.rider-proof-otp')?.value.trim(),
-        signatureFile: form.querySelector('.rider-proof-signature')?.files?.[0], gps
+        signatureFile: form.querySelector('.rider-proof-signature')?.files?.[0], gps,
+        scannedCode: form.dataset.scannedCode || undefined
       });
       form.reset();
       await loadRiderDelivery();

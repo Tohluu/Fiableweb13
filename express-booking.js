@@ -119,6 +119,10 @@
     });
     actions.append(another);
     confirmation.replaceChildren(heading, reference, note, link, actions, message);
+    const label = document.createElement('div');
+    label.id = 'expressDeliveryQr'; label.className = 'delivery-code';
+    confirmation.append(label);
+    window.DeliveryCodes?.mount(label, booking);
     confirmation.hidden = false;
     confirmation.focus();
     return { payButton: actions.querySelector('.btn-primary'), message };

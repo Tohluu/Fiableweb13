@@ -4293,6 +4293,7 @@ if (logoutBtn) {
           <code id="orderTrackingCodeValue">${order.trackingCode || "—"}</code>
           ${order.trackingCode ? `<button type="button" class="btn outline" id="copyTrackingCodeBtn" data-code="${order.trackingCode}">Copy</button>` : ""}
         </div>
+        <div class="delivery-code" id="adminOrderQr"></div>
       </div>
 
       <div class="vendor-detail-section">
@@ -4360,6 +4361,7 @@ if (logoutBtn) {
       }
     });
 
+    window.DeliveryCodes?.mount(document.getElementById('adminOrderQr'), order);
     document.getElementById("copyTrackingCodeBtn")?.addEventListener("click", event => {
       const code = event.currentTarget.dataset.code;
       navigator.clipboard?.writeText(code).then(() => showAdminToast("Tracking code copied."));
@@ -4400,6 +4402,21 @@ if (logoutBtn) {
     loadAvailableRiders();
 
   }
+
+  document.getElementById('adminScanDelivery')?.addEventListener('click', async () => {
+    if (!adminCanView('view_orders')) return;
+    try {
+      const scanned = await window.DeliveryCodes.scan('admin');
+      if (!scanned) return;
+      const response = await fetch('/api/admin/orders?' + new URLSearchParams({search:scanned.trackingCode}), {cache:'no-store', credentials:'same-origin'});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to open this order.');
+      const order = (result.orders || []).find(item => String(item.id) === String(scanned.orderId));
+      if (!order) throw new Error('This order is no longer available. Refresh and try again.');
+      showAdminView('admin-orders');
+      openOrderDetails(order);
+    } catch (error) {showAdminToast(error.message || 'Unable to scan this delivery.', 'error');}
+  });
 
   function openSubscriptionDetails(vendor) {
 

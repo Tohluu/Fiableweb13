@@ -26511,5 +26511,17 @@
       "riderName": "Isreal Attah"
     },
     "note": null
+  },
+  {
+    "id": "Hh1b5kEuegIPBP_j",
+    "at": "2026-11-23T23:06:57.511051+00:00",
+    "actorEmail": "toluwaloseoyinloye@gmail.com",
+    "actorRole": "owner",
+    "action": "admin_login",
+    "targetType": "admin",
+    "targetId": 2,
+    "previousValue": null,
+    "newValue": null,
+    "note": null
   }
 ]

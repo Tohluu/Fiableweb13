@@ -10,6 +10,47 @@ for compatibility.
 Run the local app with `python server.py`, then open `http://localhost:8080`.
 Restart the server after changing Python code.
 
+## Delivery QR labels and scanning
+
+Every delivery has a unique tracking code and a QR label. In the vendor delivery
+details or admin order details, use **Download label** or **Print label** and
+attach the label to its parcel. Batch deliveries have separate labels per order.
+Website express booking confirmations also offer a label. Existing valid tracking
+codes and links stay unchanged. Startup migration fills missing codes and repairs
+duplicate codes; creation checks collisions before saving a new code.
+
+- **Vendors:** open **My Deliveries → Scan delivery label** to find an owned
+  delivery and open its tracking page. A phone's normal camera can also open the
+  tracking URL encoded in the label.
+- **Admins:** open **Orders → Scan delivery label** to inspect the matching order.
+  The API requires the existing `view_orders` permission.
+- **Riders:** use **Scan parcel to complete** on the dashboard. Only assigned
+  orders can be opened. When an order is on delivery, scanning opens its proof
+  form and binds the scanned tracking code to completion. The rider still
+  confirms the recipient and supplies all required proof, including any OTP,
+  photo, signature or GPS checks. Scanning alone never marks an order delivered.
+
+Camera scanning needs HTTPS (localhost is supported for development) and camera
+permission. Image selection and manual code entry provide alternatives. The camera
+stops when the scanner closes, the page is hidden or a label is read. QR encoding
+and image/camera decoding use version-pinned local libraries under `vendor/` and
+do not upload label images to an external scanning service. Labels contain only
+the tracking URL, order reference and tracking code, with no addresses or PINs.
+Private lookup remains scoped to the signed-in vendor, assigned rider or authorised
+admin. Public tracking retains its existing limited view.
+
+Restart the Python server after updating. Generate production labels on the live
+domain: labels downloaded from a local preview point to that local preview.
+No database migration or additional Python package is required.
+
+Checks: `python -B tests/delivery_code_checks.py` and
+`node --test tests/delivery_code_ui_checks.cjs`. The Node checks encode a real label
+and decode its QR with the bundled scanner, and exercise manual scanning, denied
+camera access, late permission responses, cancellation and role-scoped lookup.
+`python -B tests/delivery_code_checks.py --serve` runs a temporary test-only preview
+on port 8098. Physical phone-camera and printer testing is still needed before
+using labels in dispatch operations.
+
 ## Light and dark appearance
 
 The moon/sun button switches the public website, vendor portal, admin portal and

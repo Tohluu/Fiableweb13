@@ -1734,7 +1734,7 @@ def create_delivery(account_email, pickup, dropoff, units, details=None, order_r
     record = {
         "id": new_id,
         "orderRef": order_ref or f"FL-{new_id:04d}",
-        "trackingCode": generate_tracking_code(),
+        "trackingCode": unique_tracking_code(deliveries),
         "accountEmail": account_email.lower(),
         "pickup": pickup,
         "dropoff": dropoff,
@@ -1793,10 +1793,13 @@ def migrate_deliveries():
     before those fields existed. Never overwrites existing values."""
     deliveries = load_deliveries()
     changed = False
+    seen_tracking_codes = set()
     for delivery in deliveries:
-        if not delivery.get("trackingCode"):
-            delivery["trackingCode"] = generate_tracking_code()
+        current_code = str(delivery.get("trackingCode") or "").upper()
+        if not current_code or current_code in seen_tracking_codes:
+            delivery["trackingCode"] = unique_tracking_code(deliveries)
             changed = True
+        seen_tracking_codes.add(str(delivery["trackingCode"]).upper())
         if not delivery.get("timeline"):
             delivery["timeline"] = [{
                 "status": delivery.get("status", "requested"),
@@ -3049,9 +3052,18 @@ def generate_tracking_code():
     return secrets.token_hex(5).upper()
 
 
+def unique_tracking_code(deliveries):
+    existing = {str(item.get("trackingCode", "")).upper() for item in deliveries}
+    for _ in range(100):
+        code = generate_tracking_code()
+        if code not in existing:
+            return code
+    raise ValueError("Could not allocate a unique tracking code. Please try again.")
+
+
 def ensure_tracking_code(order):
     if not order.get("trackingCode"):
-        order["trackingCode"] = generate_tracking_code()
+        order["trackingCode"] = unique_tracking_code(load_deliveries())
     return order["trackingCode"]
 
 
@@ -5218,6 +5230,14 @@ class FiableHandler(SimpleHTTPRequestHandler):
                     self._json_response(403, {"error": "You are not assigned to this delivery."})
                     return
 
+                if "scannedCode" in payload and (
+                    not isinstance(payload["scannedCode"], str)
+                    or not order.get("trackingCode")
+                    or payload["scannedCode"].strip().upper() != str(order["trackingCode"]).upper()
+                ):
+                    self._json_response(400, {"error": "The scanned label does not match this delivery."})
+                    return
+
                 if str(order.get("status", "")).strip().lower() != "on_delivery":
                     self._json_response(
                         400,
@@ -5298,6 +5318,7 @@ class FiableHandler(SimpleHTTPRequestHandler):
                         "lat": gps.get("lat"), "lng": gps.get("lng")
                     } if gps and gps.get("lat") is not None and gps.get("lng") is not None else None,
                     "capturedByRiderId": rider_record.get("id"),
+                    "scannedTrackingCode": clean(payload.get("scannedCode"), 64).upper() or None,
                 }
                 append_delivery_event(
                     order, "delivered", actor_type="rider",
@@ -7843,6 +7864,46 @@ class FiableHandler(SimpleHTTPRequestHandler):
         # PROTECT ADMIN DASHBOARD
         # =====================================================
 
+        if request_path == "/api/deliveries/scan":
+            query = parse_qs(urlparse(self.path).query)
+            context = query.get("context", [""])[0]
+            vendor_email = None
+            rider = None
+            if context == "admin":
+                if not require_permission(self, "view_orders"):
+                    self._json_response(403, {"error": "You do not have permission to inspect orders."})
+                    return
+            elif context == "vendor":
+                vendor_email = get_logged_in_vendor_email(self)
+                if not vendor_email:
+                    self._json_response(401, {"error": "Please sign in to your vendor account."})
+                    return
+            elif context == "rider":
+                rider = get_logged_in_rider(self)
+                if not rider:
+                    self._json_response(401, {"error": "Please sign in to your rider account."})
+                    return
+            else:
+                self._json_response(400, {"error": "Choose a valid scanning context."})
+                return
+            code = query.get("code", [""])[0].strip().upper()
+            if not re.fullmatch(r"[A-Z0-9][A-Z0-9-]{3,63}", code):
+                self._json_response(400, {"error": "Enter or scan a valid delivery tracking code."})
+                return
+            matches = [order for order in load_deliveries() if str(order.get("trackingCode", "")).upper() == code]
+            if len(matches) != 1:
+                self._json_response(404, {"error": "No delivery found for this label. Please check the code or contact the dispatch team."})
+                return
+            order = matches[0]
+            if ((vendor_email and str(order.get("accountEmail", "")).lower() != vendor_email.lower())
+                or (rider and str(order.get("riderId", "")) != str(rider["id"]))):
+                self._json_response(404, {"error": "This delivery is not available in your account."})
+                return
+            result = {"orderId": order["id"], "trackingCode": order["trackingCode"], "status": order.get("status")}
+            if rider:
+                result["delivery"] = rider_safe_order(order)
+            self._json_response(200, result, headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
+            return
         if request_path == "/api/admin/rider-applications":
             if not require_permission(self, "manage_riders"):
                 self._json_response(403, {"error": "You do not have permission to review rider applications."})

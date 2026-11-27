@@ -18,6 +18,7 @@
 <script src="/app-install.js?v=1" defer></script>
 <link rel="stylesheet" href="/theme.css?v=2">
 <link rel="stylesheet" href="/portal-theme.css?v=1">
+<link rel="stylesheet" href="/delivery-codes.css?v=1">
 </head>
 <body data-portal="vendor">
   <div id="authGate" class="auth-gate">
@@ -283,6 +284,7 @@
             <button class="btn primary" data-go="request" type="button">+ Request delivery</button>
           </div>
 
+          <div class="delivery-code-actions"><button type="button" class="delivery-code-button" id="vendorScanDelivery">Scan delivery label</button></div>
           <div class="toolbar">
             <input id="deliverySearch" type="search" placeholder="Search order, pickup or destination">
             <select id="deliveryFilter">
@@ -807,6 +809,7 @@
   </div>
 
   <script src="csrf.js"></script>
+<script src="/delivery-codes.js?v=1"></script>
   <script>
     const LOCATIONS = [];
     const PLAN_PRICES = { Basic: 67500, Growth: 105000, Business: 143000 };
@@ -1611,6 +1614,13 @@
         `;
     }
 
+    document.getElementById('vendorScanDelivery').addEventListener('click', async () => {
+      try {
+        const scanned = await window.DeliveryCodes.scan('vendor');
+        if (scanned) window.location.assign(window.DeliveryCodes.trackingUrl(scanned.trackingCode));
+      } catch (error) {toast(error.message || 'Unable to scan this delivery.');}
+    });
+
     function openDeliveryModal(d) {
 
       const riderPhone = String(d.riderPhone || "").trim();
@@ -1977,6 +1987,7 @@
               <code id="deliveryTrackingCodeValue" style="padding:4px 10px;border-radius:6px;background:#f3f4f6;font-size:13px">${escapeHtml(d.trackingCode || "—")}</code>
               ${d.trackingCode ? `<button type="button" class="btn outline" id="copyDeliveryTrackingBtn" data-code="${escapeHtml(d.trackingCode)}">Copy Code</button><a class="btn outline" href="track.html?code=${encodeURIComponent(d.trackingCode)}" target="_blank" rel="noopener">Track Delivery</a>` : ""}
             </div>
+            <div class="delivery-code" id="vendorDeliveryQr"></div>
           </div>
 
           <div class="delivery-detail-section">
@@ -2017,6 +2028,7 @@
 
       `;
 
+      window.DeliveryCodes?.mount(document.getElementById("vendorDeliveryQr"), d);
       document.getElementById("copyDeliveryTrackingBtn")?.addEventListener("click", event => {
         navigator.clipboard?.writeText(event.currentTarget.dataset.code).then(() => toast("Tracking code copied."));
       });
