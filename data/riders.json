@@ -106,14 +106,14 @@
     "passwordHash": "625b331f4b9da6a5fe5d663d69eeb032ceb959e666826cc667a75bbe4685c1e9",
     "salt": "7dc8f401c94327cfabac6122bdd70b9c",
     "vehicle": "Car",
-    "status": "on_delivery",
-    "totalDeliveries": 9,
-    "completedDeliveries": 9,
+    "status": "available",
+    "totalDeliveries": 10,
+    "completedDeliveries": 10,
     "failedDeliveries": 0,
     "createdAt": "2026-08-26T20:32:08.744195+00:00",
     "passwordResetAt": "2026-10-13T10:39:20.465289+00:00",
     "mustChangePassword": false,
-    "lastLoginAt": "2026-11-23T23:07:34.762122+00:00"
+    "lastLoginAt": "2026-12-12T17:47:19.134989+00:00"
   },
   {
     "id": 9,

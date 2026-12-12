@@ -5,11 +5,30 @@
 .careers-hero h1 { margin:12px 0 24px; font-size:clamp(2.5rem,5vw,4.5rem); }
 .careers-hero p { max-inline-size:600px; font-size:1.125rem; }
 .careers-hero .btn { margin-block-start:12px; font-size:1rem; }
+.careers-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.haulage-opportunities { border-block-end:1px solid var(--line); }
+.careers-details a,.rider-application .consent-label a { color:var(--blue); text-decoration:underline; }
+.careers-details .vehicle-options { display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin-block:24px; }
+.vehicle-options li { margin:0; padding:8px 14px; border:1px solid var(--line); border-radius:24px; background:var(--soft); font-size:.875rem; font-weight:600; }
+.haulage-steps { padding-inline-start:22px; }
+.haulage-field-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.haulage-application :is(input,select,textarea) { min-inline-size:0; }
 .careers-facts { display:grid; margin:0; padding:28px; gap:22px; background:white; border:1px solid #c4d7f2; }
 .careers-facts div + div { padding-block-start:20px; border-block-start:1px solid var(--line); }
 .careers-facts dt { font-size:.875rem; color:var(--muted); }
 .careers-facts dd { margin:4px 0 0; font-size:1.25rem; font-weight:650; }
-.careers-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; align-items:start; }
+.careers-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:64px; align-items:start; }
+.careers-register { padding:30px; border:1px solid var(--line); background:var(--white,#fff); scroll-margin-top:105px; }
+.careers-register h3 { margin:0 0 18px; font-size:1.5rem; }
+.careers-register .btn { inline-size:100%; margin-block:8px; text-align:center; font-size:1rem; }
+.careers-register .field-help { font-size:.875rem; color:var(--muted); }
+.application-page-section { padding-block:48px 72px; }
+.application-page-container { max-inline-size:760px; }
+.application-back { display:inline-block; margin-block-end:24px; color:var(--blue); text-decoration:underline; }
+.application-page-heading { margin-block-end:28px; }
+.application-page-heading h1 { font-size:clamp(2rem,5vw,3rem); margin:12px 0 18px; }
+.application-page-heading p { color:var(--muted); }
+#haulage,#rider-opportunities { scroll-margin-top:105px; }
 .careers-details h2 { font-size:2.25rem; margin-block-start:12px; }
 .careers-details h3 { margin-block-start:30px; font-size:1.25rem; }
 .careers-details ul { padding-inline-start:22px; }
@@ -26,6 +45,18 @@
 .rider-application .field { margin-block-end:20px; }
 .rider-application .optional,.rider-application .field-help { font-size:.875rem; font-weight:400; color:var(--muted); }
 .rider-application .field-help { margin:6px 0 0; }
+.rider-application .vehicle-photo-fields { padding:18px; border:1px solid var(--line); }
+.vehicle-photo-fields > .field-help { margin:0 0 18px; }
+.vehicle-photo-fields .field:last-child { margin-block-end:0; }
+.rider-application input[type=file] { max-inline-size:100%; min-inline-size:0; padding:10px; border:1px solid var(--line); background:var(--soft); }
+.vehicle-photo-preview { display:block; max-inline-size:100%; max-block-size:200px; margin-block-start:12px; border:1px solid var(--line); object-fit:contain; }
+.rider-application .partner-section { border-block-start:1px solid var(--line); padding-block-start:24px; margin-block-end:32px; }
+.rider-application .partner-section > legend { font-size:1.25rem; font-weight:700; padding-inline-end:12px; }
+.partner-section > .field-help { margin:0 0 20px; }
+.partner-check-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:12px; }
+.rider-application .partner-check-options label { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--line); font-weight:400; }
+.partner-documents-note { margin-block:24px; padding:22px; background:var(--soft); border:1px solid var(--line); }
+.partner-documents-note h3 { margin-block:0 12px; }
 .rider-application fieldset { min-inline-size:0; padding:0; margin:0 0 22px; border:0; }
 .rider-application legend { padding:0; margin-block-end:8px; }
 .rider-application .yes-no { display:flex; gap:12px; }
@@ -44,11 +75,63 @@
 .application-message p { margin:0; }
 .application-honeypot { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .careers-page [hidden] { display:none!important; }
+/* Rider and vehicle registration share rounded panels and blue accents. */
+.registration-page {
+ --partner-surface:#fff; --partner-canvas:#f2f6fc; --partner-field:#f8faff;
+ --partner-border:#d6e1f0; --partner-soft:#eaf2ff; --partner-accent:#075ac2;
+ --partner-button:#0866d9; --partner-button-deep:#064da8;
+}
+html[data-theme="dark"] .registration-page {
+ --partner-surface:#111e30; --partner-canvas:#0b1422; --partner-field:#0e1b2d;
+ --partner-border:#3a506d; --partner-soft:#192e48; --partner-accent:#a2caff;
+ --partner-button:#246ed4; --partner-button-deep:#1a51a0;
+}
+.registration-page main { background:radial-gradient(ellipse at top right,rgba(54,123,231,.12),transparent 55%),var(--partner-canvas); }
+.registration-page .application-page-section { padding-block:36px 80px; }
+.registration-page .application-back { padding:9px 16px; border:1px solid var(--partner-border); border-radius:999px; background:var(--partner-surface); text-decoration:none; font-weight:600; }
+.registration-page .application-back:hover { border-color:var(--partner-accent); }
+.registration-page .application-page-heading { padding:32px; border:1px solid var(--partner-border); border-radius:24px; background:var(--partner-surface); box-shadow:0 10px 32px rgba(21,53,101,.04); }
+.registration-page .application-page-heading .eyebrow { display:inline-block; max-inline-size:100%; padding:7px 12px; border-radius:12px; background:var(--partner-soft); color:var(--partner-accent); font-size:.7rem; line-height:1.6; letter-spacing:.09em; }
+.registration-page .application-page-heading h1 { font-size:clamp(2rem,4.5vw,3rem); }
+.registration-page .rider-application { padding:32px; border:1px solid var(--partner-border); border-block-start:5px solid var(--partner-button); border-radius:28px; background:var(--partner-surface); box-shadow:0 18px 48px rgba(21,53,101,.08); }
+.registration-page .rider-application .partner-section { padding:24px; margin-block:30px; border:1px solid var(--partner-border); border-radius:20px; background:var(--partner-surface); }
+.registration-page .rider-application .partner-section > legend { padding:8px 14px; border:1px solid var(--partner-border); border-radius:12px; background:var(--partner-soft); color:var(--partner-accent); font-size:1.05rem; }
+.registration-page .rider-application :is(input:not([type=radio]):not([type=checkbox]),select,textarea) {
+ padding:13px 15px; min-inline-size:0; min-block-size:50px; border:1px solid var(--partner-border); border-radius:14px;
+ background:var(--partner-field); color:var(--ink); box-shadow:inset 0 1px 2px rgba(21,53,101,.025);
+ transition:border-color .15s,box-shadow .15s;
+}
+.registration-page .rider-application :is(input:not([type=radio]):not([type=checkbox]),select,textarea):focus {
+ outline:2px solid var(--partner-accent); outline-offset:2px; border-color:var(--partner-accent); box-shadow:0 0 0 5px rgba(54,123,231,.1);
+}
+.registration-page .rider-application :is(input,textarea)::placeholder { color:var(--muted); opacity:.85; }
+.registration-page .rider-application :is(.yes-no label,.partner-check-options label) { padding:12px 14px; border:1px solid var(--partner-border); border-radius:12px; background:var(--partner-field); cursor:pointer; }
+.registration-page .rider-application :is(.yes-no label,.partner-check-options label):has(input:checked) { border-color:var(--partner-accent); background:var(--partner-soft); box-shadow:0 0 0 1px var(--partner-accent); }
+.registration-page .rider-application :is(.yes-no label,.partner-check-options label):has(input:focus-visible) { outline:2px solid var(--partner-accent); outline-offset:3px; }
+.registration-page .registration-service-options strong { display:block; font-size:1rem; }
+.registration-page .registration-service-options small { display:block; margin-block-start:4px; color:var(--muted); font-size:.85rem; line-height:1.5; }
+.registration-page .rider-application .yes-no { flex-wrap:wrap; }
+.registration-page .rider-application .vehicle-photo-fields { padding:18px; border:1px dashed var(--partner-border); border-radius:16px; }
+.registration-page .rider-application input[type=file] { padding:10px; }
+.registration-page .rider-application input[type=file]::file-selector-button { margin-inline-end:12px; padding:10px 12px; border:0; border-radius:9px; background:var(--partner-soft); color:var(--partner-accent); font:inherit; font-weight:600; cursor:pointer; }
+.registration-page .rider-application :is(.careers-next,.careers-privacy,.partner-documents-note) { border-radius:16px; border-color:var(--partner-border); background:var(--partner-soft); }
+.registration-page .rider-application .vehicle-photo-preview { border-radius:14px; }
+.registration-page .rider-application .application-message { border-radius:14px; }
+.registration-page .rider-application button[type=submit] { min-block-size:56px; border-radius:14px; background:linear-gradient(115deg,var(--partner-button),var(--partner-button-deep)); color:#fff; box-shadow:0 8px 20px rgba(8,102,217,.18); }
+.registration-page .rider-application button[type=submit]:hover { filter:brightness(1.08); }
+@media(max-width:600px) {
+ .registration-page .application-page-container { inline-size:calc(100% - 28px); }
+ .registration-page .application-page-heading { padding:24px 20px; border-radius:20px; }
+ .registration-page .rider-application { padding:24px 16px; border-radius:22px; }
+ .registration-page .rider-application .partner-section { padding:20px 14px; border-radius:16px; }
+ .registration-page .rider-application .vehicle-photo-fields { padding:14px 10px; }
+}
 @media(max-width:1000px) { .careers-hero-grid,.careers-layout { gap:32px; } }
 @media(max-width:760px) {
  .careers-hero { padding:40px 0; }
  .careers-hero-grid,.careers-layout { grid-template-columns:1fr; }
  .careers-facts { padding:22px; }
- .rider-application { padding:24px 20px; }
+ .rider-application,.careers-register { padding:24px 20px; }
+ .haulage-field-row { grid-template-columns:1fr; gap:0; }
  .careers-page .whatsapp-contact { display:none; }
 }

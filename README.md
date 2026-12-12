@@ -63,30 +63,132 @@ to portal navigation, forms, tables, delivery details, payments and dialogs.
 Both vendor login and dashboard controls share the same saved preference and
 stay in sync. Switching modes does not change authentication or application data.
 
-## Careers and rider applications
+## Careers, rider applications and transport partners
 
-Open `careers.html` from the public navigation or footer. Apexwings accepts rider
-applications from all areas of Lagos. Riders must have their own motorcycles and
-provide a guarantor. Riders keep 85% of each assigned delivery fee; Apexwings
+Open `careers.html` from the public navigation or footer to read about rider and
+bulk haulage opportunities. Registration buttons open separate pages:
+`rider-application.html` for motorcycle riders and `haulage-registration.html`
+for transport partners. Each form page links back to its opportunity on Careers.
+The Careers page contains opportunity details and registration links only.
+Apexwings accepts rider
+applications from all areas of Lagos. Riders must have access to a motorcycle
+they own or are authorised to use and provide a guarantor. Riders keep 85% of each assigned delivery fee; Apexwings
 receives 15%.
-The page states that there are no other current vacancies. The contact page links
+The transport partner form accepts haulage and passenger charter registrations.
+The vehicle partner form first asks whether the applicant is registering for
+Bulk haulage, Charter or Both. This required `registrationService` choice is
+saved with the application and displayed to admin reviewers. Existing records
+without a selection show Not specified. The form then has three initial sections:
+
+- **Personal:** full name, WhatsApp phone, required email, residential/business
+  area, ownership declaration, and individual/business status. Business name is
+  required only for registered businesses. Non-owners must confirm authorisation.
+- **Vehicle:** mini bus (Korope), Toyota Hiace, Toyota Coaster, luxury bus,
+  Sienna/MPV, cargo van, pickup truck, box truck or Other with a description;
+  year, registration number, colour, rated payload in kg,
+  condition, photos and optional fleet details. It asks about enclosed cargo
+  space, removable seats where lawful and declared goods suitability.
+- **Operations:** current base, multiple preferred areas, interstate work,
+  owner/employed driver, daily/weekday/weekend/on-request availability, goods
+  categories, same-day bookings and loading/offloading assistance. Goods
+  categories are required only when the vehicle is offered for goods transport.
+
+Buses, luxury buses and MPVs require a whole-number `passengerCapacity` from
+1 to 1,000, excluding the driver. Passenger-only vehicles may enter 0 kg and
+decline goods transport. A vehicle offered for goods transport needs a positive
+rated payload. All new applications have `cargoApprovalStatus=pending_review`;
+owner declarations, submitted documents and partner review status do not grant
+cargo approval. Reviewers must check vehicle suitability and applicable documents
+separately. Older records remain reviewable without new fields being inferred.
+
+Rates and payment terms are agreed per job; rider commission terms do not apply
+to this form.
+Registration does not guarantee work or create an account. Submissions go to
+`/api/haulage-partners` and return an `AW-HP-` reference. Failed requests preserve
+answers and retries are deduplicated. Verification documents are deferred;
+bank details are not collected.
+The contact page links
 prospective riders directly to this form.
 
-The form collects contact details (email optional), area, riding experience,
-licence and smartphone status, guarantor availability, start availability and
-optional notes. It records recruitment consent and a confirmation reference;
-identity documents and guarantor personal details are not collected here.
-Failed requests retain the applicant's answers. Retrying the same submission
-does not create a second record.
+The rider form collects contact details (email optional), date of birth and
+emergency contact name, phone and relationship. Motorcycle questions cover
+personal/company/rented/third-party ownership, type, registration number,
+delivery box, declared roadworthiness and licence status. Coverage includes
+Mainland/Island/Both, optional exclusions and Lagos route familiarity. Work
+preferences include independent/full-time/part-time, weekdays/weekends/every day,
+morning/afternoon/evening/flexible hours, same-day and multiple deliveries, earliest
+start date, Google Maps, WhatsApp, smartphone and guarantor availability.
 
-In **Admin → Rider applications**, owners and administrators with `manage_riders`
+The supplied **Rider Declaration & Registration Agreement** appears before the
+submit button. The required acknowledgement records `declarationAccepted`,
+`declarationVersion=rider-declaration-v1` and `declarationAcceptedAt`, together with
+the privacy consent version and timestamp. Date of birth must be a valid past
+date; no automatic age or hiring decision is made. Non-personal motorcycle
+ownership and No answers to capability questions are recorded for review.
+Failed requests retain answers; retries do not create a second record.
+
+The public rider application contains no file inputs and rejects photographs
+and verification documents. Personal data and emergency contacts are restricted
+to authorised reviewers. It does not collect guarantor details or bank details.
+
+The haulage form requires front and back vehicle photos. Haulage applicants can also add
+an optional interior/cargo-area photo for vans or other enclosed vehicles. For a
+fleet, the initial photos show one representative vehicle. JPEG, PNG and WebP
+photos are accepted up to 5 MB each, with a preview before submission. Uploads
+are validated server-side and stored privately under `DATA_DIR/proof` locally
+or in the existing PostgreSQL `proof_files` table. Only photo metadata is saved
+with the application. Photos are viewed in the application review panel through
+`/api/admin/application-photos/`, restricted to `manage_riders` administrators.
+Retries compare image digests and do not create duplicate files. Existing
+applications without photos remain reviewable. Only haulage registration accepts
+a larger initial JSON body for images. Rider photos use the post-screening
+verification process below. No database migration is needed.
+
+In **Admin → Rider & transport applications**, owners and administrators with `manage_riders`
 can search, filter and paginate applications, inspect answers, and record New,
-Reviewing, Contacted, Shortlisted, Not selected or Hired statuses. Updates are
+Reviewing, Contacted, Shortlisted, Not selected or Hired statuses (Approved for
+transport partners). Filter by rider or transport partner; search also covers
+business names, vehicles and routes. Both registration types use the same
+permission checks and private review workflow. Updates are
 audited and reject outdated concurrent edits. Applications use the existing
 `submissions` collection in JSON or PostgreSQL; no database migration is needed.
 Hiring status does not create a rider login. Create the rider account separately
 after completing your checks. This version does not send recruitment emails;
 applications are reviewed in the dashboard.
+
+**Section D: verification after initial review.** In a vehicle partner's admin
+review, change New to an appropriate review status, select applicable documents
+and create a private upload link. The defaults request vehicle registration,
+vehicle licence, roadworthiness, motor insurance, driver's licence and ownership
+or owner authorisation. The inspection report is optional unless selected by the
+reviewer. The initial application does not request these uploads.
+
+**Rider verification after screening.** Save Contacted, Shortlisted or Hired after
+initial screening before creating a rider upload link. New and Reviewing do not
+enable rider document requests. The rider checklist contains driver's licence,
+Lagos Rider's Card/applicable permit, motorcycle vehicle licence, roadworthiness,
+insurance, front and back motorcycle photographs and valid identity document.
+Rider and vehicle partner checklists are validated separately server-side.
+Emergency contact is already recorded as structured information, not requested
+as an uploaded document. Previously saved motorcycle photos remain private and
+reviewable; new photographs are uploaded through the restricted link only.
+
+Share the generated link privately with the applicant; the application sends no
+message automatically. Links expire after 72 hours; replacement links invalidate
+the previous link. Rejected applications cannot use their upload links. Tokens
+are stored as hashes, travel in URL fragments and are removed from the address
+bar when `partner-verification.html` opens. The link only accepts the selected
+document types; it does not allow viewing previously submitted documents.
+Identical retries confirm the original upload without duplicate files.
+
+Verification documents accept PDF/JPEG/PNG/WebP up to 5 MB per file; motorcycle
+photographs accept JPEG/PNG/WebP only. Files use the existing
+private proof-file storage in JSON or PostgreSQL mode. Reviewers with
+`manage_riders` download them through the protected admin endpoint. Uploading
+does not validate document authenticity or approve cargo use. The database
+backup/import tool includes PDF documents and checks application file references.
+No database migration is required. Both the frontend files and restarted Python
+server must be deployed together for the updated form and private upload routes.
 
 Restart `python server.py` after updating the server code. Run
 `python -B tests/rider_application_checks.py` for isolated submission, retry,
@@ -94,6 +196,12 @@ permission, review, concurrency and filtering checks. `--serve` provides a
 temporary preview on port 8097 with test data only.
 Run `node --test tests/rider_application_ui_checks.cjs` for form retries,
 confirmation, double-submit protection, safe rendering and review error handling.
+Run `python -B tests/haulage_partner_checks.py` for transport registration,
+vehicle validation, partner filtering, approvals, permissions and retry checks.
+Run `python -B tests/application_photo_checks.py` for upload validation, large
+photos, private photo access, retry deduplication and legacy application checks.
+Run `python -B tests/partner_document_checks.py` for review-issued links,
+expiry/rotation, private downloads, upload validation, retries and backup support.
 
 ## Installable Apexwings app
 
@@ -155,6 +263,26 @@ an account invalidates its links; restored pending invitations must be resent.
 invitations, session invalidation, SMTP transport and concurrency using temporary
 records and mocked email. `node --test tests/admin_team_ui_checks.cjs` checks
 Team controls, permission display, legacy roles and recovery page behavior.
+
+## Charter enquiries
+
+The Services page includes bus and luxury bus charter services. Its enquiry link
+and the About page's charter button open
+`get-started.html?service=charter#get-started`, which selects Charter alongside
+Monthly subscription deliveries and Bulk haulage in the service dropdown.
+
+Charter enquiries collect name, phone, email, optional company/group name,
+passenger count, bus/luxury bus preference, pickup and destination, travel date
+and time, one-way/return trip, and optional luggage or special requests. Return
+dates and times are required only for return trips and cannot precede departure.
+No vendor account, password or subscription plan is required for an enquiry.
+
+Continue on WhatsApp prepares the trip details for the customer to send. It does
+not save a website booking or create an account. Dispatch confirms the quote,
+seating capacity, bus availability and itinerary before a booking is agreed.
+Run `node --test tests/get_started_services_checks.cjs` for charter enquiry,
+return-trip validation, service switching and subscription/haulage regression
+checks with no real requests or messages.
 
 ## Bulk haulage payments
 

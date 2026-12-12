@@ -9,7 +9,7 @@
 
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="admin.css?v=5">
-  <link rel="stylesheet" href="admin-design.css?v=5">
+  <link rel="stylesheet" href="admin-design.css?v=7">
   <link rel="stylesheet" href="batch-routing.css?v=6">
   <link rel="stylesheet" href="admin-payments.css?v=3">
   <style>
@@ -119,7 +119,7 @@
           type="button"
         >
           <span aria-hidden="true"><svg class="admin-nav-icon"><use href="images/admin-icons.svg#riders"></use></svg></span>
-          Rider applications
+          Rider &amp; transport applications
         </button>
 
         <button
@@ -1568,13 +1568,14 @@
         ========================== -->
         <section class="view" id="view-admin-applications">
           <div class="section-title">
-            <div><div class="eyebrow">Recruitment</div><h1>Rider applications</h1><p class="muted">Review applicants from across Lagos. Applications do not create rider accounts.</p></div>
+            <div><div class="eyebrow">Recruitment &amp; partnerships</div><h1>Rider &amp; transport applications</h1><p class="muted">Review motorcycle riders and bulk haulage partners. Applications do not create accounts.</p></div>
             <a class="btn" href="careers.html" target="_blank" rel="noopener">View careers page</a>
           </div>
           <article class="panel applications-panel">
             <div class="applications-filters">
-              <div><label for="applicationsSearch">Search applications</label><input id="applicationsSearch" type="search" placeholder="Name, phone, email, area or reference" maxlength="120"></div>
-              <div><label for="applicationsStatus">Review status</label><select id="applicationsStatus"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="contacted">Contacted</option><option value="shortlisted">Shortlisted</option><option value="not_selected">Not selected</option><option value="hired">Hired</option></select></div>
+              <div><label for="applicationsSearch">Search applications</label><input id="applicationsSearch" type="search" placeholder="Name, phone, vehicle, route or reference" maxlength="120"></div>
+              <div><label for="applicationsType">Application type</label><select id="applicationsType"><option value="">All applications</option><option value="rider_application">Motorcycle riders</option><option value="haulage_partner">Transport partners</option></select></div>
+              <div><label for="applicationsStatus">Review status</label><select id="applicationsStatus"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="contacted">Contacted</option><option value="shortlisted">Shortlisted</option><option value="not_selected">Not selected</option><option value="hired">Approved / hired</option></select></div>
               <button class="btn" id="applicationsRefresh" type="button">Refresh</button>
             </div>
             <p id="applicationsMessage" role="status" aria-live="polite">Open this section to load applications.</p>
@@ -2338,7 +2339,7 @@
   <script src="csrf.js"></script>
 <script src="/delivery-codes.js?v=1"></script>
   <script src="admin.js?v=33"></script>
-  <script src="admin-applications.js?v=1"></script>
+  <script src="admin-applications.js?v=8"></script>
   <script src="batch-routing.js?v=7"></script>
 
   <!-- =====================================================

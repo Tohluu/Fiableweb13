@@ -1,6 +1,7 @@
 /* Rider applications: a failed request keeps the applicant's answers for retry. */
 (() => {
   const form = document.getElementById('riderApplicationForm');
+  if (!form) return;
   const message = document.getElementById('applicationMessage');
   const success = document.getElementById('applicationSuccess');
   const button = form.querySelector('button[type="submit"]');
@@ -13,6 +14,8 @@
     yes.setCustomValidity(guarantor.value === 'no' ? 'A guarantor is required. Please apply when you can provide one.' : '');
   }
   form.querySelectorAll('[name="hasGuarantor"]').forEach(input => input.addEventListener('change', validateGuarantor));
+  const today = new Date();
+  document.getElementById('riderDateOfBirth').max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -21,11 +24,15 @@
     if (!form.reportValidity()) return;
     const answers = new FormData(form);
     const payload = {requestId};
-    for (const name of ['name', 'phone', 'email', 'area', 'experience', 'availability', 'notes', 'website']) {
+    for (const name of ['name', 'phone', 'email', 'area', 'dateOfBirth', 'emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelationship', 'motorcycleType', 'motorcycleRegistrationNumber', 'motorcycleOwnership', 'experience', 'coverage', 'excludedLocations', 'lagosRouteFamiliarity', 'employmentPreference', 'availability', 'workingHours', 'earliestStartDate', 'notes', 'website']) {
       payload[name] = String(answers.get(name) || '').trim();
     }
-    for (const name of ['hasLicence', 'hasSmartphone', 'hasGuarantor']) payload[name] = answers.get(name) === 'yes';
-    payload.consent = answers.get('consent') === 'on';
+    for (const name of ['hasLicence', 'hasSmartphone', 'hasGuarantor', 'ownsDispatchMotorcycle', 'hasDeliveryBox', 'motorcycleRoadworthy', 'sameDayAvailable', 'multipleDeliveriesAvailable', 'canUseGoogleMaps', 'comfortableWithWhatsApp']) {
+      const value = answers.get(name);
+      if (value === 'yes' || value === 'no') payload[name] = value === 'yes';
+    }
+    payload.declarationAccepted = answers.get('declarationAccepted') === 'on';
+    payload.consent = payload.declarationAccepted;
     submitting = true;
     button.disabled = true;
     button.textContent = 'Sending application…';

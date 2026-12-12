@@ -98,3 +98,8 @@
   .advantage-card, .advantage-icon { transition:none; }
   .advantage-card:hover, .advantage-card:hover .advantage-icon { transform:none; }
 }
+
+/* Charter enquiries */
+.charter-service { scroll-margin-top:105px; border-block:1px solid var(--line); }
+.charter-service .form-box { border-radius:20px; }
+.charter-service li { margin-block:10px; }

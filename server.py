@@ -23,6 +23,8 @@ from datetime import datetime, timezone, timedelta
 import os
 import smtplib
 import ssl
+import sys
+import partner_documents
 from email.message import EmailMessage
 from database import DatabaseUnavailable, configured_store
 
@@ -143,7 +145,7 @@ BLOCKED_STATIC_PREFIXES = (
     "/railway.toml",
     "/seed_test_data.py",
     "/reset_for_launch.py",
-    "/database.py", "/manage_database.py", "/migrations/", "/tests/",
+    "/database.py", "/manage_database.py", "/partner_documents.py", "/migrations/", "/tests/",
     "/render.yaml", "/requirements.txt", "/.env", "/docs/",
 )
 DATA_FILE = DATA_DIR / "submissions.json"
@@ -1666,15 +1668,74 @@ def save_submission(kind, payload):
 
 RIDER_APPLICATION_STATUSES = {"new", "reviewing", "contacted", "shortlisted", "not_selected", "hired"}
 RIDER_APPLICATION_EXPERIENCE = {"none", "under_1", "1_3", "over_3"}
-RIDER_APPLICATION_AVAILABILITY = {"now", "within_2_weeks", "within_month", "discuss"}
+RIDER_APPLICATION_AVAILABILITY = {"weekdays", "weekends", "every_day"}
+RECRUITMENT_TYPES = {"rider_application", "haulage_partner"}
+HAULAGE_VEHICLE_TYPES = {"car", "pickup", "van", "bus", "luxury_bus", "truck", "trailer", "other", "mini_bus", "hiace_bus", "coaster_bus", "mpv", "box_truck"}
+PASSENGER_VEHICLE_TYPES = {"bus", "luxury_bus", "mini_bus", "hiace_bus", "coaster_bus", "mpv"}
+PARTNER_OPERATING_AREAS = {"mainland", "island", "lekki_ajah", "ikorodu", "epe", "badagry", "outside_lagos"}
+PARTNER_GOODS_TYPES = {"packaged_goods", "food_products", "furniture", "electronics", "business_inventory", "cartons", "general_merchandise"}
+PARTNER_AVAILABILITY = {"daily", "weekdays", "weekends", "on_request"}
+MAX_APPLICATION_PHOTO_BYTES = 5 * 1024 * 1024
+
+
+def application_photos_payload(value, is_haulage):
+    """Validate all photos before writing; retain digests for safe request retries."""
+    allowed = {"front", "back", "interior"} if is_haulage else {"front", "back"}
+    if not isinstance(value, dict) or not {"front", "back"} <= value.keys() or value.keys() - allowed:
+        raise ValueError("Upload a front and back photo of your vehicle.")
+    photos = {}
+    for view, data_url in value.items():
+        label = view.capitalize() + " photo"
+        if not isinstance(data_url, str) or len(data_url) > 4 * ((MAX_APPLICATION_PHOTO_BYTES + 2) // 3) + 40:
+            raise ValueError(f"{label} must be an image of no more than 5 MB.")
+        match = re.fullmatch(r"data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)", data_url)
+        if not match:
+            raise ValueError(f"{label} must be a JPEG, PNG or WebP image.")
+        mime, encoded = match.groups()
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            raise ValueError(f"{label} could not be read. Choose the image again.") from None
+        if not raw or len(raw) > MAX_APPLICATION_PHOTO_BYTES:
+            raise ValueError(f"{label} must be an image of no more than 5 MB.")
+        signatures = {
+            "image/jpeg": raw.startswith(b"\xff\xd8\xff") and raw.endswith(b"\xff\xd9"),
+            "image/png": raw.startswith(b"\x89PNG\r\n\x1a\n") and len(raw) >= 33 and raw[12:16] == b"IHDR",
+            "image/webp": len(raw) >= 20 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP" and raw[12:16] in (b"VP8 ", b"VP8L", b"VP8X"),
+        }
+        if not signatures[mime]:
+            raise ValueError(f"{label} is not a valid {mime.split('/')[-1].upper()} image.")
+        photos[view] = {"raw": raw, "mime": mime, "sha256": hashlib.sha256(raw).hexdigest()}
+    return photos
+
+
+def save_application_photos(photos, filenames):
+    result = {}
+    for view, photo in photos.items():
+        extension = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[photo["mime"]]
+        filename = "application-" + secrets.token_hex(16) + extension
+        filenames.append(filename)
+        if DATABASE is not None:
+            DATABASE.write_blob(filename, photo["raw"], photo["mime"])
+        else:
+            PROOF_DIR.mkdir(parents=True, exist_ok=True)
+            (PROOF_DIR / filename).write_bytes(photo["raw"])
+        result[view] = {"filename": filename, "sha256": photo["sha256"]}
+    return result
 
 
 def rider_application_payload(payload):
-    """Allow only recruitment fields; documents are collected after shortlisting."""
+    """Initial rider assessment only; documents and photographs follow screening."""
     result = {}
     for key, label, limit, required in [
         ("name", "Full name", 120, True), ("phone", "Phone number", 30, True),
         ("email", "Email", 160, False), ("area", "Area of residence", 120, True),
+        ("emergencyContactName", "Emergency contact name", 120, True),
+        ("emergencyContactPhone", "Emergency contact phone", 30, True),
+        ("emergencyContactRelationship", "Emergency contact relationship", 80, True),
+        ("motorcycleType", "Motorcycle type", 120, True),
+        ("motorcycleRegistrationNumber", "Motorcycle registration number", 40, True),
+        ("excludedLocations", "Excluded locations", 300, False),
         ("notes", "Additional information", 600, False),
     ]:
         value = payload.get(key, "")
@@ -1684,35 +1745,169 @@ def rider_application_payload(payload):
         if required and not value:
             raise ValueError(f"{label} is required.")
         result[key] = value
-    digits = re.sub(r"\D", "", result["phone"])
-    if not re.fullmatch(r"\+?[0-9 ()-]+", result["phone"]) or not 10 <= len(digits) <= 15:
-        raise ValueError("Enter a valid phone or WhatsApp number, including the country code if needed.")
+    for field, label in [("phone", "phone or WhatsApp number"), ("emergencyContactPhone", "emergency contact phone number")]:
+        digits = re.sub(r"\D", "", result[field])
+        if not re.fullmatch(r"\+?[0-9 ()-]+", result[field]) or not 10 <= len(digits) <= 15:
+            raise ValueError(f"Enter a valid {label}, including the country code if needed.")
     result["email"] = result["email"].lower()
     if result["email"] and not valid_email(result["email"]):
         raise ValueError("Enter a valid email address or leave it blank.")
     for key, choices, message in [
         ("experience", RIDER_APPLICATION_EXPERIENCE, "Choose your riding experience."),
-        ("availability", RIDER_APPLICATION_AVAILABILITY, "Choose when you could start."),
+        ("availability", RIDER_APPLICATION_AVAILABILITY, "Choose your available working days."),
+        ("motorcycleOwnership", {"personal", "company", "rented", "third_party"}, "Choose the motorcycle ownership type."),
+        ("coverage", {"mainland", "island", "both"}, "Choose Mainland, Island or Both for delivery coverage."),
+        ("lagosRouteFamiliarity", {"very_familiar", "moderately_familiar", "limited"}, "Choose your familiarity with Lagos routes."),
+        ("employmentPreference", {"independent_partner", "full_time", "part_time"}, "Choose your employment preference."),
+        ("workingHours", {"morning", "afternoon", "evening", "flexible"}, "Choose your preferred working hours."),
     ]:
         value = payload.get(key)
         if not isinstance(value, str) or value not in choices:
             raise ValueError(message)
         result[key] = value
-    for key in ("hasLicence", "hasSmartphone", "hasGuarantor"):
+    for key in ("hasLicence", "hasSmartphone", "hasGuarantor", "ownsDispatchMotorcycle", "hasDeliveryBox",
+                "motorcycleRoadworthy", "sameDayAvailable", "multipleDeliveriesAvailable", "canUseGoogleMaps", "comfortableWithWhatsApp"):
         if type(payload.get(key)) is not bool:
-            raise ValueError("Answer the licence, smartphone and guarantor questions.")
+            raise ValueError("Please answer all the Yes / No questions about the motorcycle, availability and tools.")
         result[key] = payload[key]
+    for key, label in [("dateOfBirth", "date of birth"), ("earliestStartDate", "earliest available start date")]:
+        value = payload.get(key)
+        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"Enter a valid {label}.")
+        try:
+            parsed = datetime.strptime(value, "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError(f"Enter a valid {label}.") from None
+        if key == "dateOfBirth" and parsed >= datetime.now(timezone(timedelta(hours=1))).date():
+            raise ValueError("Date of birth must be in the past.")
+        result[key] = value
+    result["motorcycleRegistrationNumber"] = result["motorcycleRegistrationNumber"].upper()
     if not result["hasGuarantor"]:
         raise ValueError("A guarantor is required. Please apply when you can provide one.")
     if payload.get("consent") is not True:
         raise ValueError("Please agree that Apexwings may keep your application and contact you about recruitment.")
+    if payload.get("declarationAccepted") is not True:
+        raise ValueError("Please confirm that you have read and understood the rider declaration and privacy notice.")
     result["consent"] = True
-    result["consentVersion"] = "rider-recruitment-v1"
+    result["consentVersion"] = "rider-recruitment-v3"
+    result["declarationAccepted"] = True
+    result["declarationVersion"] = "rider-declaration-v1"
     return result
 
 
 def load_rider_applications():
     return [item for item in load_json_list(DATA_FILE) if item.get("type") == "rider_application"]
+
+
+def haulage_partner_payload(payload):
+    """Record vehicle declarations for review; no cargo approval is inferred."""
+    result = {}
+    for key, label, limit, required in [
+        ("name", "Full name", 120, True), ("phone", "Phone number", 30, True),
+        ("email", "Email", 160, True), ("area", "Residential/business area", 120, True),
+        ("businessName", "Business name", 120, False),
+        ("vehicleRegistrationNumber", "Vehicle registration number", 40, True),
+        ("vehicleColour", "Vehicle colour", 60, True),
+        ("otherVehicleType", "Other vehicle type", 120, False),
+        ("vehicleDetails", "Additional vehicle/fleet details", 600, False),
+        ("otherOperatingBase", "Current vehicle base", 120, False),
+        ("routes", "Areas and routes covered", 300, True),
+        ("notes", "Additional information", 600, False),
+    ]:
+        value = payload.get(key, "")
+        if not isinstance(value, str) or len(value.strip()) > limit:
+            raise ValueError(f"{label} must be text of no more than {limit} characters.")
+        result[key] = value.strip()
+        if required and not result[key]:
+            raise ValueError(f"{label} is required.")
+    digits = re.sub(r"\D", "", result["phone"])
+    if not re.fullmatch(r"\+?[0-9 ()-]+", result["phone"]) or not 10 <= len(digits) <= 15:
+        raise ValueError("Enter a valid phone or WhatsApp number, including the country code if needed.")
+    result["email"] = result["email"].lower()
+    if not valid_email(result["email"]):
+        raise ValueError("Enter a valid email address.")
+    vehicle_type = payload.get("vehicleType")
+    if not isinstance(vehicle_type, str) or vehicle_type not in HAULAGE_VEHICLE_TYPES:
+        raise ValueError("Choose your vehicle type.")
+    result["vehicleType"] = vehicle_type
+    if vehicle_type == "other" and not result["otherVehicleType"]:
+        raise ValueError("Please specify your vehicle type.")
+    if vehicle_type != "other":
+        result["otherVehicleType"] = ""
+    if vehicle_type in PASSENGER_VEHICLE_TYPES:
+        passenger_capacity = payload.get("passengerCapacity")
+        if type(passenger_capacity) is not int or not 1 <= passenger_capacity <= 1000:
+            raise ValueError("Enter the number of passenger seats per bus, excluding the driver (1 to 1,000).")
+        result["passengerCapacity"] = passenger_capacity
+    for key, choices, message in [
+        ("registrationService", {"bulk_haulage", "charter", "both"}, "Choose Bulk haulage, Charter or Both."),
+        ("partnerType", {"individual", "business"}, "Choose Individual or Registered Business."),
+        ("vehicleCondition", {"excellent", "good", "needs_attention"}, "Choose the vehicle condition."),
+        ("seatsRemovable", {"yes", "no", "not_applicable"}, "Answer whether seats can be removed where lawful."),
+        ("operatingBase", {"mainland", "island", "other"}, "Choose where your vehicle is currently based."),
+        ("driverType", {"owner", "employed_driver"}, "Choose who drives the vehicle."),
+    ]:
+        value = payload.get(key)
+        if not isinstance(value, str) or value not in choices:
+            raise ValueError(message)
+        result[key] = value
+    if result["partnerType"] == "business" and not result["businessName"]:
+        raise ValueError("Business name is required for a registered business.")
+    if result["partnerType"] == "individual":
+        result["businessName"] = ""
+    if result["operatingBase"] == "other" and not result["otherOperatingBase"]:
+        raise ValueError("Tell us where your vehicle is currently based.")
+    if result["operatingBase"] != "other":
+        result["otherOperatingBase"] = ""
+    for key, label in [("isVehicleOwner", "whether you own the vehicle"),
+                       ("hasEnclosedCargoSpace", "whether the vehicle has enclosed cargo space"),
+                       ("suitableForGoods", "whether the vehicle is suitable for transporting goods"),
+                       ("interstateAvailable", "whether you are available for interstate deliveries"),
+                       ("sameDayBookings", "whether you can handle same-day bookings"),
+                       ("loadingAssistance", "whether loading/offloading assistance is available")]:
+        if type(payload.get(key)) is not bool:
+            raise ValueError(f"Please answer {label}.")
+        result[key] = payload[key]
+    year = payload.get("manufactureYear")
+    if type(year) is not int or not 1900 <= year <= datetime.now(timezone.utc).year:
+        raise ValueError("Enter a valid year from 1900 to the current year.")
+    result["manufactureYear"] = year
+    load = payload.get("maxLoadKg")
+    if type(load) not in (int, float) or not math.isfinite(load) or not 0 <= load <= 1_000_000:
+        raise ValueError("Enter the maximum load capacity in kilograms (0 to 1,000,000).")
+    if result["suitableForGoods"] and load <= 0:
+        raise ValueError("Enter a positive maximum load capacity for a vehicle offered for goods transport.")
+    result["maxLoadKg"] = load
+    areas = payload.get("preferredOperatingAreas")
+    if not isinstance(areas, list) or not 1 <= len(areas) <= len(PARTNER_OPERATING_AREAS):
+        raise ValueError("Select at least one preferred operating area.")
+    if any(not isinstance(area, str) or area not in PARTNER_OPERATING_AREAS for area in areas) or len(set(areas)) != len(areas):
+        raise ValueError("Choose valid preferred operating areas without duplicates.")
+    result["preferredOperatingAreas"] = sorted(areas)
+    goods = payload.get("goodsTypes", [])
+    if not isinstance(goods, list) or len(goods) > len(PARTNER_GOODS_TYPES):
+        raise ValueError("Choose valid goods categories.")
+    if any(not isinstance(item, str) or item not in PARTNER_GOODS_TYPES for item in goods) or len(set(goods)) != len(goods):
+        raise ValueError("Choose valid goods categories without duplicates.")
+    if result["suitableForGoods"] and not goods:
+        raise ValueError("Select at least one type of goods you can transport.")
+    result["goodsTypes"] = sorted(goods) if result["suitableForGoods"] else []
+    result["vehicleRegistrationNumber"] = result["vehicleRegistrationNumber"].upper()
+    result["cargoApprovalStatus"] = "pending_review"
+    count = payload.get("vehicleCount")
+    if type(count) is not int or not 1 <= count <= 10000:
+        raise ValueError("Enter a whole number of vehicles between 1 and 10,000.")
+    result["vehicleCount"] = count
+    availability = payload.get("availability")
+    if not isinstance(availability, str) or availability not in PARTNER_AVAILABILITY:
+        raise ValueError("Choose your operating availability.")
+    result["availability"] = availability
+    if payload.get("hasVehicleAccess") is not True:
+        raise ValueError("Confirm that you own or are authorised to register these vehicles.")
+    if payload.get("consent") is not True:
+        raise ValueError("Please agree that Apexwings may store your registration and contact you about transport opportunities.")
+    result.update(hasVehicleAccess=True, consent=True, consentVersion="vehicle-partner-v3")
+    return result
 
 
 def load_deliveries():
@@ -4302,7 +4497,10 @@ class FiableHandler(SimpleHTTPRequestHandler):
 
     def _read_json(self):
         length = int(self.headers.get("Content-Length", 0))
-        if length > 100_000:
+        limit = 22 * 1024 * 1024 if urlparse(self.path).path == "/api/haulage-partners" else 100_000
+        if urlparse(self.path).path == partner_documents.SUBMIT_PATH:
+            limit = 60 * 1024 * 1024
+        if length < 0 or length > limit:
             raise ValueError("Request is too large")
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
@@ -5589,41 +5787,59 @@ class FiableHandler(SimpleHTTPRequestHandler):
                 }
                 self._json_response(200, result)
                 return
-            if path == "/api/rider-applications":
+            if partner_documents.handle_post(sys.modules[__name__], self, path, payload):
+                return
+            if path in ("/api/rider-applications", "/api/haulage-partners"):
+                is_haulage = path == "/api/haulage-partners"
+                application_type = "haulage_partner" if is_haulage else "rider_application"
                 if payload.get("website"):
                     raise ValueError("Unable to submit this application. Please refresh and try again.")
                 request_id = payload.get("requestId")
                 if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{20,80}", request_id):
                     raise ValueError("Please refresh the application form and try again.")
-                application = rider_application_payload(payload)
+                application = haulage_partner_payload(payload) if is_haulage else rider_application_payload(payload)
+                if not is_haulage and any(key in payload for key in ("vehiclePhotos", "verificationDocuments", "documents")):
+                    raise ValueError("Rider documents and motorcycle photos are collected through a private link after screening. Please use the updated application form.")
+                photos = application_photos_payload(payload.get("vehiclePhotos"), True) if is_haulage else {}
                 with locked_file(DATA_FILE):
                     submissions = load_json_list(DATA_FILE)
-                    existing = next((item for item in submissions if item.get("type") == "rider_application"
+                    existing = next((item for item in submissions if item.get("type") == application_type
                                      and item["data"].get("requestId") == request_id), None)
                     if existing:
-                        if any(existing["data"].get(key) != value for key, value in application.items()):
+                        saved_photos = existing["data"].get("vehiclePhotos", {})
+                        same_photos = {view: photo.get("sha256") for view, photo in saved_photos.items()} == {view: photo["sha256"] for view, photo in photos.items()}
+                        if not same_photos or any(existing["data"].get(key) != value for key, value in application.items()):
                             self._json_response(409, {"error": "This request was already submitted with different details. Refresh to start a new application."})
                             return
                         self._json_response(200, {"reference": existing["data"]["reference"], "message": "Application received."}, headers={"Cache-Control": "no-store"})
                         return
-                    rate_key = rate_limit_key(self, "rider-application")
+                    rate_key = rate_limit_key(self, "haulage-partner" if is_haulage else "rider-application")
                     if is_login_rate_limited(rate_key):
                         self._json_response(429, {"error": "Too many application attempts. Please try again in 15 minutes."})
                         return
                     record_login_failure(rate_key)
-                    reference = "AW-APP-" + secrets.token_hex(6).upper()
-                    submissions.append({"id": len(submissions) + 1, "type": "rider_application",
-                                        "createdAt": now_iso(), "data": {
-                        **application, "requestId": request_id, "reference": reference,
-                        "status": "new", "consentedAt": now_iso(), "updatedAt": now_iso(),
-                    }})
-                    atomic_write_json(DATA_FILE, submissions)
+                    reference = ("AW-HP-" if is_haulage else "AW-APP-") + secrets.token_hex(6).upper()
+                    filenames = []
+                    try:
+                        vehicle_photos = save_application_photos(photos, filenames)
+                        submissions.append({"id": len(submissions) + 1, "type": application_type,
+                                            "createdAt": now_iso(), "data": {
+                            **application, **({"vehiclePhotos": vehicle_photos} if is_haulage else {"declarationAcceptedAt": now_iso()}),
+                            "requestId": request_id, "reference": reference,
+                            "status": "new", "consentedAt": now_iso(), "updatedAt": now_iso(),
+                        }})
+                        atomic_write_json(DATA_FILE, submissions)
+                    except Exception:
+                        if DATABASE is None:
+                            for filename in filenames:
+                                (PROOF_DIR / filename).unlink(missing_ok=True)
+                        raise
                 self._json_response(201, {"reference": reference, "message": "Application received."}, headers={"Cache-Control": "no-store"})
                 return
             if path == "/api/admin/rider-applications/status":
                 admin = require_permission(self, "manage_riders")
                 if not admin:
-                    self._json_response(403, {"error": "You do not have permission to review rider applications."})
+                    self._json_response(403, {"error": "You do not have permission to review applications."})
                     return
                 reference = clean(payload.get("reference"), 40)
                 status = payload.get("status")
@@ -5631,7 +5847,7 @@ class FiableHandler(SimpleHTTPRequestHandler):
                     raise ValueError("Choose a valid application status.")
                 with locked_file(DATA_FILE):
                     submissions = load_json_list(DATA_FILE)
-                    entry = next((item for item in submissions if item.get("type") == "rider_application"
+                    entry = next((item for item in submissions if item.get("type") in RECRUITMENT_TYPES
                                   and item.get("data", {}).get("reference") == reference), None)
                     if not entry:
                         self._json_response(404, {"error": "Application not found."})
@@ -5646,7 +5862,7 @@ class FiableHandler(SimpleHTTPRequestHandler):
                         atomic_write_json(DATA_FILE, submissions)
                 if previous != status:
                     append_audit_log(actor_email=admin["email"], actor_role=admin["role"],
-                                     action="rider_application_status_changed", target_type="rider_application",
+                                     action=entry["type"] + "_status_changed", target_type=entry["type"],
                                      target_id=reference, previous=previous, new=status)
                 self._json_response(200, {"message": "Application status saved."})
                 return
@@ -7904,27 +8120,63 @@ class FiableHandler(SimpleHTTPRequestHandler):
                 result["delivery"] = rider_safe_order(order)
             self._json_response(200, result, headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
             return
+        if partner_documents.handle_get(sys.modules[__name__], self, request_path):
+            return
+        if request_path.startswith("/api/admin/application-photos/"):
+            if not require_permission(self, "manage_riders"):
+                self._json_response(403, {"error": "You do not have permission to view application photos."})
+                return
+            filename = request_path.removeprefix("/api/admin/application-photos/")
+            if not re.fullmatch(r"application-[a-f0-9]{32}\.(?:jpg|png|webp)", filename):
+                self._json_response(404, {"error": "Photo not found."})
+                return
+            referenced = any(photo.get("filename") == filename
+                             for item in load_json_list(DATA_FILE) if item.get("type") in RECRUITMENT_TYPES
+                             for photo in item.get("data", {}).get("vehiclePhotos", {}).values())
+            if not referenced:
+                self._json_response(404, {"error": "Photo not found."})
+                return
+            try:
+                if DATABASE is not None:
+                    data, content_type = DATABASE.read_blob(filename)
+                else:
+                    data = (PROOF_DIR / filename).read_bytes()
+                    content_type = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[Path(filename).suffix]
+            except FileNotFoundError:
+                self._json_response(404, {"error": "Photo not found."})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("Vary", "Cookie")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if request_path == "/api/admin/rider-applications":
             if not require_permission(self, "manage_riders"):
-                self._json_response(403, {"error": "You do not have permission to review rider applications."})
+                self._json_response(403, {"error": "You do not have permission to review applications."})
                 return
             query = parse_qs(urlparse(self.path).query)
             search = clean(query.get("search", [""])[0], 120).casefold()
             status = clean(query.get("status", [""])[0], 30)
+            application_type = clean(query.get("type", [""])[0], 30)
             try:
                 page = max(1, int(query.get("page", ["1"])[0]))
             except ValueError:
                 page = 1
-            applications = load_rider_applications()
+            applications = [item for item in load_json_list(DATA_FILE) if item.get("type") in RECRUITMENT_TYPES]
             filtered = [item for item in reversed(applications)
-                        if (not status or item["data"].get("status") == status)
+                        if (not application_type or item["type"] == application_type)
+                        and (not status or item["data"].get("status") == status)
                         and (not search or any(search in str(item["data"].get(key, "")).casefold()
-                                               for key in ("reference", "name", "phone", "email", "area")))]
+                                               for key in ("reference", "name", "phone", "email", "area", "businessName", "vehicleType", "otherVehicleType", "vehicleMake", "vehicleModel", "vehicleRegistrationNumber", "vehicleDetails", "otherOperatingBase", "routes")))]
             pages = max(1, (len(filtered) + 19) // 20)
             page = min(page, pages)
             # Request IDs are retry credentials and never need to reach the review UI.
-            rows = [{"createdAt": item["createdAt"], **{key: value for key, value in item["data"].items()
-                     if key != "requestId"}} for item in filtered[(page - 1) * 20:page * 20]]
+            rows = [{"type": item["type"], "createdAt": item["createdAt"], **partner_documents.review_record(item["data"])}
+                    for item in filtered[(page - 1) * 20:page * 20]]
             self._json_response(200, {"applications": rows, "total": len(filtered), "page": page, "pages": pages},
                                 headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
             return

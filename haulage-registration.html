@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/theme.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Register your vehicle or fleet for Apexwings haulage and charter opportunities. Add passenger capacity for buses and luxury buses, routes, availability and vehicle photos.">
+<meta name="theme-color" content="#1769e0">
+<title>ApexWings Logistics &mdash; Vehicle Partner Registration</title>
+<link rel="stylesheet" href="fiable.css?v=5">
+<link rel="stylesheet" href="design.css?v=11">
+<link rel="stylesheet" href="brand.css?v=1">
+<link rel="icon" type="image/png" href="images/apexwings-symbol.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apexwings">
+<link rel="stylesheet" href="/app-install.css?v=1">
+<script src="/app-install.js?v=1" defer></script>
+<link rel="stylesheet" href="careers.css?v=8">
+<link rel="stylesheet" href="/theme.css?v=2">
+</head>
+<body class="careers-page application-page registration-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="topbar">
+    <div class="container">
+        <span>Business deliveries across Lagos</span>
+        <span>Mon - Sat &nbsp;|&nbsp; 8:00 AM - 5:00 PM</span>
+    </div>
+</div>
+<header>
+    <nav class="container">
+        <a class="brand apex-brand" href="index.html" aria-label="Apexwings Logistics home">
+        <img class="apex-brand-symbol" src="images/apexwings-symbol.png" alt="" width="48" height="48">
+<span class="brand-wordmark apex-brand-name">ApexWings<small>LOGISTICS</small></span>
+        </a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-navigation">☰</button>
+        <div class="nav-links" id="site-navigation">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="about.html">About</a>
+            <a href="careers.html" class="active">Careers</a>
+            <a href="contact.html">Contact</a>
+            <a href="track.html">Track Delivery</a>
+            <a class="btn btn-outline" href="portal.html">Sign in</a>
+            <a class="btn btn-primary" href="get-started.html">Get Started <span>↗</span>
+            </a>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode" hidden>
+            <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z"></path></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </button>
+    </nav>
+</header>
+<main id="main-content">
+<section class="section application-page-section">
+<div class="container application-page-container">
+<a class="application-back" href="careers.html#haulage">&larr; Back to careers</a>
+<div class="application-page-heading"><div class="eyebrow">APEXWINGS LOGISTICS &mdash; VEHICLE PARTNER REGISTRATION</div><h1>Partner With ApexWings Logistics</h1><p>Own a bus, van, or commercial vehicle? Join our network of trusted vehicle partners and get access to available logistics, haulage and charter opportunities.</p><p>Complete the registration form below. Our team will review your information and contact you regarding the next steps.</p></div>
+<div class="rider-application haulage-application" id="haulage-register">
+<h2>Vehicle partner registration</h2>
+<p class="form-intro" id="haulageIntro">All fields are required unless marked optional. Have front and back photos of your vehicle ready. Buses, luxury buses and MPVs must include passenger capacity. Registration is subject to review and does not guarantee work.</p>
+<div class="application-message application-success" id="haulageSuccess" role="status" tabindex="-1" hidden><h3>Registration received.</h3><p>Your reference: <strong id="haulageReference"></strong></p><p>Keep this reference. Our team will review your vehicle details and contact you about suitable transport opportunities.</p></div>
+<div class="application-message" id="haulageMessage" role="alert" tabindex="-1" hidden></div>
+<form id="haulagePartnerForm">
+<fieldset class="partner-section" aria-describedby="registrationServiceHelp">
+<legend>What are you registering for?</legend>
+<p class="field-help" id="registrationServiceHelp">Choose the service you would like to offer with your vehicle.</p>
+<div class="partner-check-options registration-service-options">
+<label><input id="registrationBulkHaulage" name="registrationService" type="radio" value="bulk_haulage" required><span><strong>Bulk haulage</strong><small>Transport goods and bulk loads.</small></span></label>
+<label><input id="registrationCharter" name="registrationService" type="radio" value="charter" required><span><strong>Charter</strong><small>Transport passengers for group trips.</small></span></label>
+<label><input id="registrationBoth" name="registrationService" type="radio" value="both" required><span><strong>Both</strong><small>Be considered for haulage and charter work.</small></span></label>
+</div>
+</fieldset>
+<fieldset class="partner-section"><legend>A. Personal information</legend>
+<div class="field"><label for="haulageName">Full name</label><input id="haulageName" name="name" type="text" maxlength="120" required autocomplete="name"></div>
+<div class="field"><label for="haulagePhone">Phone number (WhatsApp)</label><input id="haulagePhone" name="phone" type="tel" maxlength="30" required autocomplete="tel" placeholder="0803 123 4567"></div>
+<div class="field"><label for="haulageEmail">Email address</label><input id="haulageEmail" name="email" type="email" maxlength="160" required autocomplete="email"></div>
+<div class="field"><label for="haulageArea">Residential / business area</label><input id="haulageArea" name="area" type="text" maxlength="120" required autocomplete="address-level2" placeholder="For example, Ikeja, Lagos"></div>
+<fieldset><legend>Are you the vehicle owner?</legend><div class="yes-no"><label><input id="haulageOwnerYes" type="radio" name="isVehicleOwner" value="yes" required> Yes</label><label><input id="haulageOwnerNo" type="radio" name="isVehicleOwner" value="no" required> No</label></div></fieldset>
+<div class="field"><label for="haulagePartnerType">Individual or registered business?</label><select id="haulagePartnerType" name="partnerType" required><option value="">Choose an option</option><option value="individual">Individual</option><option value="business">Registered business</option></select></div>
+<div id="haulageBusinessField" hidden><div class="field"><label for="haulageBusiness">Business name</label><input id="haulageBusiness" name="businessName" type="text" maxlength="120" autocomplete="organization" disabled></div></div>
+</fieldset>
+<fieldset class="partner-section"><legend>B. Vehicle information</legend>
+<p class="field-help">Register one vehicle, or provide the details of a representative vehicle for your fleet.</p>
+<div class="field"><label for="haulageVehicleType">Vehicle type</label><select id="haulageVehicleType" name="vehicleType" required><option value="">Choose an option</option><option value="mini_bus">Mini Bus (Korope)</option><option value="hiace_bus">Toyota Hiace Bus</option><option value="coaster_bus">Toyota Coaster Bus</option><option value="luxury_bus">Luxury Bus</option><option value="mpv">Sienna / MPV</option><option value="van">Cargo Van</option><option value="pickup">Pickup Truck</option><option value="box_truck">Box Truck</option><option value="other">Other (Specify)</option></select></div>
+<div id="haulageOtherVehicleField" hidden><div class="field"><label for="haulageOtherVehicleType">Specify your vehicle type</label><input id="haulageOtherVehicleType" name="otherVehicleType" type="text" maxlength="120" disabled></div></div>
+<div class="haulage-field-row"><div class="field"><label for="haulageManufactureYear">Year</label><input id="haulageManufactureYear" name="manufactureYear" type="number" min="1900" step="1" inputmode="numeric" placeholder="For example, 2020" required></div><div class="field"><label for="haulageVehicleColour">Vehicle colour</label><input id="haulageVehicleColour" name="vehicleColour" type="text" maxlength="60" required ></div></div>
+<div class="field"><label for="haulageRegistrationNumber">Vehicle registration number</label><input id="haulageRegistrationNumber" name="vehicleRegistrationNumber" type="text" maxlength="40" required ></div>
+<div class="field"><label for="haulageMaxLoadKg">Maximum load capacity (kg)</label><input id="haulageMaxLoadKg" name="maxLoadKg" type="number" min="0" max="1000000" step="any" inputmode="decimal" required aria-describedby="haulageLoadHelp"><p class="field-help" id="haulageLoadHelp">Use the vehicle's rated payload in kilograms. Enter 0 if registering it only for passenger trips. Our team will review the capacity.</p></div>
+<div class="field" id="haulagePassengerField" hidden><label for="haulagePassengerCapacity">How many passengers can your vehicle carry?</label><input id="haulagePassengerCapacity" name="passengerCapacity" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="For example, 14 or 50" aria-describedby="haulagePassengerHelp" disabled><p class="field-help" id="haulagePassengerHelp">Passenger seats per vehicle, excluding the driver. For a fleet with different capacities, describe the other vehicles below.</p></div>
+<div class="field"><label for="haulageVehicleCount">Number of vehicles</label><input id="haulageVehicleCount" name="vehicleCount" type="number" min="1" max="10000" step="1" value="1" required></div>
+<div class="field"><label for="haulageVehicleCondition">Vehicle condition</label><select id="haulageVehicleCondition" name="vehicleCondition" required><option value="">Choose an option</option><option value="excellent">Excellent</option><option value="good">Good</option><option value="needs_attention">Needs Attention</option></select></div>
+<fieldset><legend>Does the vehicle have enclosed cargo space?</legend><div class="yes-no"><label><input id="haulageEnclosedYes" type="radio" name="hasEnclosedCargoSpace" value="yes" required> Yes</label><label><input id="haulageEnclosedNo" type="radio" name="hasEnclosedCargoSpace" value="no" required> No</label></div></fieldset>
+<div class="field"><label for="haulageSeatsRemovable">Can the seats be removed where lawful?</label><select id="haulageSeatsRemovable" name="seatsRemovable" required><option value="">Choose an option</option><option value="yes">Yes, where permitted</option><option value="no">No</option><option value="not_applicable">Not applicable</option></select></div>
+<fieldset><legend>Is the vehicle suitable for transporting goods?</legend><div class="yes-no"><label><input id="haulageGoodsYes" type="radio" name="suitableForGoods" value="yes" required> Yes</label><label><input id="haulageGoodsNo" type="radio" name="suitableForGoods" value="no" required> No</label></div></fieldset>
+<div class="careers-next"><p>Passenger vehicles are reviewed separately for goods transport. Declaring suitability or removable seats does not approve a bus for cargo work. Our team must check the vehicle, intended use and applicable documents first.</p></div>
+<div class="field"><label for="haulageVehicleDetails">Additional vehicle / fleet details <span class="optional">(optional)</span></label><textarea id="haulageVehicleDetails" name="vehicleDetails" rows="3" maxlength="600" placeholder="For a fleet, describe each vehicle type, capacity and condition."></textarea></div>
+<fieldset class="vehicle-photo-fields" aria-describedby="haulagePhotoHelp">
+<legend>Vehicle photos</legend>
+<p class="field-help" id="haulagePhotoHelp">Upload clear front and back photos of the same vehicle. JPEG, PNG or WebP, up to 5 MB per photo. For a fleet, show one representative vehicle; our team may request photos of the others later.</p>
+<div class="field"><label for="haulageFrontPhoto">Front of vehicle</label><input id="haulageFrontPhoto" name="frontPhoto" type="file" accept="image/jpeg,image/png,image/webp" data-vehicle-photo="Front photo" aria-describedby="haulagePhotoHelp haulageFrontPhotoFeedback" required><p class="field-help" id="haulageFrontPhotoFeedback" role="status"></p><img class="vehicle-photo-preview" id="haulageFrontPhotoPreview" alt="Selected front view of your vehicle" hidden></div>
+<div class="field"><label for="haulageBackPhoto">Back of vehicle</label><input id="haulageBackPhoto" name="backPhoto" type="file" accept="image/jpeg,image/png,image/webp" data-vehicle-photo="Back photo" aria-describedby="haulagePhotoHelp haulageBackPhotoFeedback" required><p class="field-help" id="haulageBackPhotoFeedback" role="status"></p><img class="vehicle-photo-preview" id="haulageBackPhotoPreview" alt="Selected back view of your vehicle" hidden></div>
+<div class="field"><label for="haulageInteriorPhoto">Interior / cargo area <span class="optional">(optional)</span></label><input id="haulageInteriorPhoto" name="interiorPhoto" type="file" accept="image/jpeg,image/png,image/webp" data-vehicle-photo="Interior photo" aria-describedby="haulageInteriorHelp haulageInteriorPhotoFeedback"><p class="field-help" id="haulageInteriorHelp">For vans and other enclosed vehicles, you can also show the inside and loading space.</p><p class="field-help" id="haulageInteriorPhotoFeedback" role="status"></p><img class="vehicle-photo-preview" id="haulageInteriorPhotoPreview" alt="Selected interior view of your vehicle" hidden></div>
+</fieldset>
+</fieldset>
+<fieldset class="partner-section"><legend>C. Operational information</legend>
+<div class="field"><label for="haulageOperatingBase">Where is your vehicle currently based?</label><select id="haulageOperatingBase" name="operatingBase" required><option value="">Choose an option</option><option value="mainland">Lagos Mainland</option><option value="island">Lagos Island</option><option value="other">Other</option></select></div>
+<div id="haulageOtherBaseField" hidden><div class="field"><label for="haulageOtherOperatingBase">Specify the current vehicle base</label><input id="haulageOtherOperatingBase" name="otherOperatingBase" type="text" maxlength="120" disabled></div></div>
+<fieldset><legend>Preferred operating areas <span class="optional">(choose at least one)</span></legend><div class="partner-check-options"><label><input id="preferredOperatingAreas-mainland" name="preferredOperatingAreas" type="checkbox" value="mainland"> Lagos Mainland</label><label><input id="preferredOperatingAreas-island" name="preferredOperatingAreas" type="checkbox" value="island"> Lagos Island</label><label><input id="preferredOperatingAreas-lekki_ajah" name="preferredOperatingAreas" type="checkbox" value="lekki_ajah"> Lekki / Ajah</label><label><input id="preferredOperatingAreas-ikorodu" name="preferredOperatingAreas" type="checkbox" value="ikorodu"> Ikorodu</label><label><input id="preferredOperatingAreas-epe" name="preferredOperatingAreas" type="checkbox" value="epe"> Epe</label><label><input id="preferredOperatingAreas-badagry" name="preferredOperatingAreas" type="checkbox" value="badagry"> Badagry</label><label><input id="preferredOperatingAreas-outside_lagos" name="preferredOperatingAreas" type="checkbox" value="outside_lagos"> Outside Lagos</label></div></fieldset>
+<fieldset><legend>Available for interstate deliveries?</legend><div class="yes-no"><label><input id="haulageInterstateYes" type="radio" name="interstateAvailable" value="yes" required> Yes</label><label><input id="haulageInterstateNo" type="radio" name="interstateAvailable" value="no" required> No</label></div></fieldset>
+<div class="field"><label for="haulageDriver">Who drives the vehicle?</label><select id="haulageDriver" name="driverType" required><option value="">Choose an option</option><option value="owner">Owner</option><option value="employed_driver">Employed Driver</option></select></div>
+<div class="field"><label for="haulageAvailability">Availability</label><select id="haulageAvailability" name="availability" required><option value="">Choose an option</option><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="on_request">On Request</option></select></div>
+<fieldset id="haulageGoodsTypesField" hidden><legend>Types of goods you can transport <span class="optional">(choose at least one)</span></legend><div class="partner-check-options"><label><input id="goodsTypes-packaged_goods" name="goodsTypes" type="checkbox" value="packaged_goods"> Packaged goods</label><label><input id="goodsTypes-food_products" name="goodsTypes" type="checkbox" value="food_products"> Food products</label><label><input id="goodsTypes-furniture" name="goodsTypes" type="checkbox" value="furniture"> Furniture</label><label><input id="goodsTypes-electronics" name="goodsTypes" type="checkbox" value="electronics"> Electronics</label><label><input id="goodsTypes-business_inventory" name="goodsTypes" type="checkbox" value="business_inventory"> Business inventory</label><label><input id="goodsTypes-cartons" name="goodsTypes" type="checkbox" value="cartons"> Cartons</label><label><input id="goodsTypes-general_merchandise" name="goodsTypes" type="checkbox" value="general_merchandise"> General merchandise</label></div></fieldset>
+<fieldset><legend>Can you handle same-day bookings?</legend><div class="yes-no"><label><input id="haulageSameDayYes" type="radio" name="sameDayBookings" value="yes" required> Yes</label><label><input id="haulageSameDayNo" type="radio" name="sameDayBookings" value="no" required> No</label></div></fieldset>
+<fieldset><legend>Do you have loading / offloading assistance?</legend><div class="yes-no"><label><input id="haulageLoadingYes" type="radio" name="loadingAssistance" value="yes" required> Yes</label><label><input id="haulageLoadingNo" type="radio" name="loadingAssistance" value="no" required> No</label></div></fieldset>
+<div class="field"><label for="haulageRoutes">Routes and other operating preferences</label><textarea id="haulageRoutes" name="routes" rows="2" maxlength="300" placeholder="For example, Lagos mainland or Lagos to Ibadan" required></textarea></div>
+<div class="field"><label for="haulageNotes">Anything else we should know? <span class="optional">(optional)</span></label><textarea id="haulageNotes" name="notes" rows="3" maxlength="600"></textarea></div>
+</fieldset>
+<section class="partner-documents-note" aria-labelledby="partnerDocumentsHeading"><h3 id="partnerDocumentsHeading">D. Verification documents &mdash; after initial review</h3>
+<p>You do not need to upload verification documents with this application. After reviewing it, our team can provide a private upload link for:</p>
+<ul><li>Vehicle registration documents.</li><li>Vehicle licence.</li><li>Roadworthiness certificate.</li><li>Valid motor insurance.</li><li>Driver's licence.</li><li>Proof of ownership or owner authorisation.</li><li>Vehicle inspection report, if requested.</li></ul>
+<p>Our team will confirm which documents apply to your vehicle and proposed work. These checks do not happen automatically when you register.</p></section>
+<div class="application-honeypot" aria-hidden="true"><label for="haulageWebsite">Leave this field empty</label><input id="haulageWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="field"><label class="consent-label"><input name="hasVehicleAccess" type="checkbox" required><span>I own this vehicle or have the owner's authorisation to register it for transport work.</span></label></div>
+<div class="field"><label class="consent-label"><input name="consent" type="checkbox" required><span>I agree that ApexWings Logistics may store my details, vehicle information and photos and contact me about transport opportunities, as explained in the <a href="#haulagePrivacy">registration privacy notice</a>.</span></label></div>
+<div class="careers-privacy" id="haulagePrivacy"><h3>Registration privacy notice</h3><p>We use your contact details, vehicle registration number, vehicle and operational information, and photos to review your application and contact you about opportunities. Only authorised team members who manage applications can review them. Verification documents are collected separately through a private upload link after initial review. To ask about your registration or request removal, <a href="contact.html">contact ApexWings</a> and quote your reference.</p></div>
+<button class="btn btn-primary" type="submit">Submit vehicle partner registration</button>
+<noscript><p>JavaScript is needed to send this form. Please enable it or <a href="contact.html">contact us</a> to register.</p></noscript>
+</form>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="container footer-grid">
+<div class="footer-brand">
+<a class="brand apex-brand" href="index.html" aria-label="Apexwings Logistics home">
+<img class="apex-brand-symbol" src="images/apexwings-symbol.png" alt="" width="48" height="48">
+<span class="brand-wordmark apex-brand-name">ApexWings<small>LOGISTICS</small></span>
+</a>
+<p>Reliable Deliveries. Smarter Business Growth.</p>
+</div>
+<div class="footer-col">
+<strong>Explore</strong>
+<a href="careers.html">Careers &amp; Transport Partners</a>
+<a href="about.html">About Apexwings</a>
+<a href="index.html#how">How It Works</a>
+<a href="services.html#plans">Plans</a>
+<a href="services.html#coverage">Coverage</a>
+<a href="index.html#faq">FAQ</a>
+<a href="rider.html">Rider login</a>
+</div>
+<div class="footer-col">
+<strong>For business</strong>
+<a href="get-started.html?service=subscription#get-started">Become a Vendor</a>
+<a href="services.html#calculator">Delivery Calculator</a>
+<a href="track.html">Track Delivery</a>
+<a href="get-started.html">Get Started</a>
+<a href="contact.html">Contact</a>
+</div>
+<div class="footer-col">
+<strong>Services</strong>
+<a href="services.html#plans">Subscription Delivery</a>
+<a href="index.html#batch-saver">Batch Saver</a>
+<a href="services.html#calculator">Express Delivery</a>
+<a href="get-started.html?service=bulk#get-started">Bulk Haulage</a>
+</div>
+</div>
+<div class="container copyright">
+<span>© 2026 Apexwings Logistics. All rights reserved.</span>
+<span>Lagos, Nigeria · Built for businesses that deliver.</span>
+</div>
+</footer>
+<div class="toast" id="toast" role="status">
+</div>
+<a class="whatsapp-contact" href="https://wa.me/2347015414492" target="_blank" rel="noopener noreferrer" aria-label="Chat with Apexwings on WhatsApp (opens in a new tab)">Chat on WhatsApp &nearr;</a>
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+<script src="csrf.js"></script>
+<script src="site.js"></script>
+<script src="application-photos.js?v=1"></script>
+<script src="haulage-partners.js?v=6"></script>
+</body>
+</html>

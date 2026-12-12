@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Apexwings Logistics is a subscription-based delivery service helping Lagos businesses manage recurring last-mile deliveries with predictable costs.">
+<meta name="description" content="Get started with ApexWings subscription delivery, express delivery, bulk haulage or bus and luxury bus charter enquiries for group travel.">
 <meta name="theme-color" content="#1769e0">
 <title>Get Started | Apexwings Logistics</title>
 <link rel="stylesheet" href="fiable.css?v=5">
@@ -54,7 +54,7 @@
     </nav>
 </header>
 <main id="main-content">
-<section class="page-intro"><div class="container"><div class="eyebrow">Apexwings Logistics / get started</div><h1>Let’s get your deliveries moving.</h1><p>Request express delivery or bulk haulage, or register your business for a monthly plan.</p></div></section>
+<section class="page-intro"><div class="container"><div class="eyebrow">Apexwings Logistics / get started</div><h1>Let’s get you moving.</h1><p>Request express delivery, bulk haulage or a bus charter, or register your business for a monthly delivery plan.</p></div></section>
 <section id="quick-express" class="section section-soft">
 <div class="container two-col">
 <div>
@@ -149,6 +149,12 @@
 <p>Tell us about stairs, access restrictions, fragile items, or loading and unloading help you may need.</p>
 <p>Our team will confirm the quote, vehicle availability and pickup timing before you book.</p>
 </div>
+<div id="charterGuidance" class="service-fields" hidden>
+<h3>Plan your group journey</h3>
+<p>Tell us your passenger count, pickup location, destination and travel dates. Choose a bus or luxury bus, or ask our team to recommend an option.</p>
+<p>For a return trip, include the return date and departure time. Add luggage requirements, pickup stops or other preferences in the notes.</p>
+<p>Our team will confirm the quote, seating capacity, bus availability and itinerary before you book.</p>
+</div>
 </div>
 <div class="form-box">
 <h3 id="serviceFormHeading">Create your vendor account</h3>
@@ -159,6 +165,7 @@
 <option disabled selected value="">Select a service</option>
 <option value="subscription">Monthly subscription deliveries</option>
 <option value="bulk">Bulk haulage</option>
+<option value="charter">Charter (bus / luxury bus)</option>
 </select>
 <div id="registrationPlanFields" class="service-fields" hidden>
 <label for="selectedPlan">Selected subscription plan</label>
@@ -176,7 +183,7 @@
 <input required placeholder="Your name" id="get-started-field-1" autocomplete="name" maxlength="120">
 </div>
 <div>
-<label for="get-started-field-2">Business name</label>
+<label for="get-started-field-2" id="serviceBusinessLabel">Business name</label>
 <input required placeholder="Business name" id="get-started-field-2" autocomplete="organization" maxlength="160">
 </div>
 <div>
@@ -247,7 +254,28 @@
 <label for="bulkHandling">Handling and access notes (optional)</label>
 <textarea id="bulkHandling" rows="3" maxlength="1000" data-optional placeholder="Fragile goods, stairs, loading assistance, access restrictions or preferred time"></textarea>
 </div>
-<p class="service-note" id="serviceNote">Single deliveries and bulk haulage requests are subject to route, vehicle and operational availability.</p>
+<div id="charterFields" class="service-fields" hidden>
+<div class="form-grid">
+<div><label for="charterPassengers">Number of passengers</label><input id="charterPassengers" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="For example, 25"></div>
+<div><label for="charterVehicle">Preferred vehicle</label><select id="charterVehicle"><option value="">Choose a bus option</option><option value="bus">Bus</option><option value="luxury_bus">Luxury bus</option><option value="recommend">Help me choose</option></select></div>
+</div>
+<label for="charterTripType">Trip type</label><select id="charterTripType"><option value="">Choose your trip type</option><option value="one_way">One-way</option><option value="return">Return trip</option></select>
+<label for="charterPickup">Pickup location / address</label><input id="charterPickup" maxlength="300" placeholder="Pickup address, area, city and state">
+<label for="charterDestination">Destination / address</label><input id="charterDestination" maxlength="300" placeholder="Destination address, area, city and state">
+<div class="form-grid">
+<div><label for="charterDate">Travel date</label><input id="charterDate" type="date"></div>
+<div><label for="charterTime">Departure time</label><input id="charterTime" type="time"></div>
+</div>
+<div id="charterReturnFields" class="service-fields" hidden>
+<div class="form-grid">
+<div><label for="charterReturnDate">Return date</label><input id="charterReturnDate" type="date" disabled></div>
+<div><label for="charterReturnTime">Return departure time</label><input id="charterReturnTime" type="time" disabled></div>
+</div>
+</div>
+<label for="charterNotes">Luggage and special requests (optional)</label><textarea id="charterNotes" rows="3" maxlength="1000" data-optional placeholder="Luggage, pickup stops or other travel preferences"></textarea>
+<p class="service-note">Travel times are in local Nigerian time. Vehicle options and travel arrangements are subject to confirmation.</p>
+</div>
+<p class="service-note" id="serviceNote">Delivery and charter requests are subject to route, vehicle and operational availability.</p>
 <button class="btn btn-primary" id="serviceSubmit" type="submit" style="inline-size:100%">Apply to Become a Vendor ↗</button>
 </form>
 </div>
@@ -287,6 +315,7 @@
 <a href="index.html#batch-saver">Batch Saver</a>
 <a href="services.html#calculator">Express Delivery</a>
 <a href="get-started.html?service=bulk#get-started">Bulk Haulage</a>
+<a href="get-started.html?service=charter#get-started">Bus &amp; Luxury Bus Charter</a>
 </div>
 </div>
 <div class="container copyright">
@@ -301,6 +330,6 @@
 <script src="/delivery-codes.js?v=1"></script>
 <script src="site.js?v=3"></script>
 <script src="express-booking.js?v=5"></script>
-<script src="get-started.js?v=6"></script>
+<script src="get-started.js?v=7"></script>
 </body>
 </html>

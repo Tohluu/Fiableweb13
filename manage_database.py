@@ -37,7 +37,7 @@ def load_source(directory):
             if not path.resolve().is_relative_to(directory):
                 raise ValueError("A proof file points outside the supplied data directory.")
             mime = mimetypes.guess_type(path.name)[0]
-            if mime not in {"image/png", "image/jpeg", "image/webp"}:
+            if mime not in {"image/png", "image/jpeg", "image/webp", "application/pdf"}:
                 raise ValueError("The proof directory includes an unsupported file type.")
             proofs.append((path.name, path.read_bytes(), mime))
     names = {proof[0] for proof in proofs}
@@ -46,6 +46,13 @@ def load_source(directory):
             filename = (delivery.get("proofOfDelivery") or {}).get(field)
             if filename and filename not in names:
                 raise ValueError("A delivery references a missing proof file. Restore the file before importing.")
+    for application in documents.get("submissions", []):
+        if application.get("type") not in {"rider_application", "haulage_partner"}:
+            continue
+        for field in ("vehiclePhotos", "verificationDocuments"):
+            for metadata in application.get("data", {}).get(field, {}).values():
+                if metadata.get("filename") not in names:
+                    raise ValueError("An application references a missing photo or verification document. Restore it before importing.")
     manifest_path = directory / "manifest.json"
     if manifest_path.exists():
         if not manifest_path.resolve().is_relative_to(directory):

@@ -4549,9 +4549,9 @@
     "packageType": "General",
     "packageDescription": "book",
     "recipient": null,
-    "status": "on_delivery",
+    "status": "delivered",
     "createdAt": "2026-11-17T19:08:06.055159+00:00",
-    "updatedAt": "2026-11-17T19:14:12.015979+00:00",
+    "updatedAt": "2026-12-12T17:48:10.101593+00:00",
     "details": {
       "pickupContactName": "Toluwalose Emmanuel Oyinloye",
       "pickupPhone": "08103694860",
@@ -4619,9 +4619,27 @@
         "actorId": 8,
         "actorName": "Isreal Attah",
         "note": null
+      },
+      {
+        "status": "delivered",
+        "label": "Delivered",
+        "at": "2026-12-12T17:48:10.101798+00:00",
+        "actorType": "rider",
+        "actorId": 8,
+        "actorName": "Isreal Attah",
+        "note": "Proof of delivery captured"
       }
     ],
-    "proofOfDelivery": null,
+    "proofOfDelivery": {
+      "recipientName": "Toluwalose",
+      "otpVerified": false,
+      "deliveredAt": "2026-12-12T17:48:10.101593+00:00",
+      "photoPath": "75-photo-3bc87de70a3858bd.jpg",
+      "signaturePath": null,
+      "gps": null,
+      "capturedByRiderId": 8,
+      "scannedTrackingCode": null
+    },
     "deliveryOtp": "852204",
     "otpState": "generated",
     "pricing": {

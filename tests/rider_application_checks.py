@@ -14,14 +14,22 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import server
 from batch_delivery_checks import fixtures, login, PASSWORD
-from rider_portal_checks import Client
+from rider_portal_checks import Client, PNG
 
 
 def application(**changes):
     return {"requestId": secrets.token_hex(16), "name": "Recruitment Test Rider",
             "phone": "08000000001", "email": "", "area": "A Lagos area outside the suggestions",
             "experience": "1_3", "hasLicence": True, "hasSmartphone": True,
-            "hasGuarantor": True, "availability": "within_2_weeks", "notes": "",
+            "hasGuarantor": True, "availability": "weekdays", "notes": "",
+            "dateOfBirth": "1998-03-15", "emergencyContactName": "Test Emergency Contact",
+            "emergencyContactPhone": "08000000002", "emergencyContactRelationship": "Sibling",
+            "ownsDispatchMotorcycle": False, "motorcycleOwnership": "rented", "motorcycleType": "Dispatch motorcycle",
+            "motorcycleRegistrationNumber": "TEST-BIKE-123", "hasDeliveryBox": True, "motorcycleRoadworthy": True,
+            "coverage": "both", "excludedLocations": "", "lagosRouteFamiliarity": "very_familiar",
+            "employmentPreference": "independent_partner", "workingHours": "flexible", "sameDayAvailable": True,
+            "multipleDeliveriesAvailable": True, "earliestStartDate": "2026-12-20", "canUseGoogleMaps": True,
+            "comfortableWithWhatsApp": True, "declarationAccepted": True,
             "consent": True, "website": "", **changes}
 
 
@@ -39,6 +47,11 @@ def checks(port):
     assert all(set(result) == {'reference', 'message'} for _, result in results)
     assert server.load_json_list(server.DATA_FILE)[0] == initial
     assert server.load_riders() == riders_before, 'Applying must not create a rider account'
+    saved = server.load_rider_applications()[0]['data']
+    assert 'vehiclePhotos' not in saved and 'verificationDocuments' not in saved
+    assert not server.PROOF_DIR.exists() or not list(server.PROOF_DIR.iterdir()), 'The public application must not save files'
+    assert saved['declarationAccepted'] and saved['declarationVersion'] == 'rider-declaration-v1' and saved['declarationAcceptedAt']
+    assert saved['ownsDispatchMotorcycle'] is False and saved['motorcycleOwnership'] == 'rented'
     assert guest.request('/api/rider-applications', {**payload, 'area': 'Changed after submission'})[0] == 409
     server.LOGIN_ATTEMPTS.clear()
     assert guest.request('/api/rider-applications', application(hasLicence=False, hasSmartphone=False))[0] == 201
@@ -48,7 +61,16 @@ def checks(port):
                    dict(hasGuarantor=False), dict(hasGuarantor='yes'), dict(hasLicence=None),
                    dict(hasSmartphone='true'), dict(consent=False), dict(consent='true'),
                    dict(availability='invalid'), dict(notes='x' * 601), dict(name=['wrong type']),
-                   dict(website='spam'), dict(requestId='bad')]:
+                   dict(website='spam'), dict(requestId='bad'), dict(dateOfBirth=''), dict(dateOfBirth='2030-01-01'),
+                   dict(dateOfBirth='2000-02-30'), dict(dateOfBirth=True), dict(emergencyContactName=''),
+                   dict(emergencyContactPhone='123'), dict(emergencyContactRelationship=''), dict(ownsDispatchMotorcycle='no'),
+                   dict(motorcycleOwnership='borrowed'), dict(motorcycleType=''), dict(motorcycleRegistrationNumber=''),
+                   dict(hasDeliveryBox=None), dict(motorcycleRoadworthy='yes'), dict(coverage='invalid'),
+                   dict(excludedLocations='x'*301), dict(lagosRouteFamiliarity='invalid'), dict(employmentPreference='invalid'),
+                   dict(workingHours='invalid'), dict(sameDayAvailable=None), dict(multipleDeliveriesAvailable='yes'),
+                   dict(earliestStartDate='2026-02-30'), dict(canUseGoogleMaps='yes'), dict(comfortableWithWhatsApp=None),
+                   dict(declarationAccepted=False), dict(declarationAccepted='true'),
+                   dict(vehiclePhotos={'front':PNG,'back':PNG}), dict(documents={}), dict(verificationDocuments={})]:
         assert guest.request('/api/rider-applications', application(**change))[0] == 400, change
     assert len(server.load_rider_applications()) == 2, 'Invalid applications must never be saved'
     owner = login(port, 'owner@example.test', admin=True)
@@ -66,6 +88,9 @@ def checks(port):
     assert 'requestId' not in json.dumps(data)
     row = next(item for item in data['applications'] if item['reference'] == reference)
     assert row['status'] == 'new' and row['consent'] and row['consentedAt']
+    for key in ('dateOfBirth', 'emergencyContactName', 'emergencyContactPhone', 'motorcycleOwnership', 'motorcycleType', 'coverage',
+                'employmentPreference', 'workingHours', 'earliestStartDate', 'declarationVersion'):
+        assert row[key] == payload.get(key, saved.get(key))
     update = {'reference':reference, 'status':'shortlisted', 'expectedUpdatedAt':row['updatedAt']}
     for client in [guest, vendor] + [login(port, role+'@example.test', admin=True)
                                     for role in ['dispatcher', 'analyst', 'finance', 'customer_support']]:
@@ -110,7 +135,7 @@ def checks(port):
     assert owner.request('/api/admin/rider-applications?page=bad')[0] == 200
     with owner.opener.open(owner.base+'/api/admin/rider-applications') as response:
         assert response.headers['Cache-Control'] == 'private, no-store'
-    for page in ['careers.html', 'index.html', 'contact.html', 'about.html', 'services.html', 'get-started.html', 'track.html']:
+    for page in ['careers.html', 'rider-application.html', 'haulage-registration.html', 'index.html', 'contact.html', 'about.html', 'services.html', 'get-started.html', 'track.html']:
         with urllib.request.urlopen(owner.base+'/'+page) as response:
             html = response.read().decode()
             assert response.status == 200 and 'href="careers.html"' in html

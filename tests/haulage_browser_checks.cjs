@@ -71,7 +71,7 @@ const fs = require('node:fs');
         assert.equal(await evaluate(`document.querySelector('#vendors a[href*="service=bulk"]').textContent.trim()`), 'Request bulk haulage ↗');
         await evaluate(`document.querySelector('#vendors a[href*="service=bulk"]').click()`);
         await waitFor(() => evaluate(`typeof updateServiceFields === 'function' && serviceType.value === 'bulk'`));
-        assert.deepEqual(await evaluate(`Array.from(serviceType.options, option => option.value).filter(Boolean)`), ['subscription', 'bulk']);
+        assert.deepEqual(await evaluate(`Array.from(serviceType.options, option => option.value).filter(Boolean)`), ['subscription', 'bulk', 'charter']);
         assert(await evaluate(`!!document.getElementById('quickExpressForm')`));
         assert(await evaluate(`!bulkFields.hidden && accountFields.hidden && document.getElementById('vendorPassword').disabled && monthlyVolume.disabled && !bulkHandling.required`));
         assert(await evaluate(`getComputedStyle(document.getElementById('subscriptionRules')).display === 'none'`));

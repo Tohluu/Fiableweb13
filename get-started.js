@@ -14,7 +14,8 @@ const updateBusinessType = () => {
 businessType.addEventListener('change', updateBusinessType);
 const serviceFields = {
     subscription: document.getElementById('subscriptionFields'),
-    bulk: document.getElementById('bulkFields')
+    bulk: document.getElementById('bulkFields'),
+    charter: document.getElementById('charterFields')
 };
 const params = new URLSearchParams(window.location.search);
 const requestedService = params.get('service');
@@ -39,9 +40,17 @@ const updateSelectedPlan = () => {
 selectedPlan.addEventListener('change', updateSelectedPlan);
 
 const bulkDate = document.getElementById('bulkDate');
+const charterDate = document.getElementById('charterDate');
+const charterReturnDate = document.getElementById('charterReturnDate');
+const charterTripType = document.getElementById('charterTripType');
+const charterTime = document.getElementById('charterTime');
+const charterReturnTime = document.getElementById('charterReturnTime');
 const updateMinimumDate = () => {
     const today = new Date();
-    bulkDate.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const minimum = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    bulkDate.min = minimum;
+    charterDate.min = minimum;
+    charterReturnDate.min = charterDate.value && charterDate.value > minimum ? charterDate.value : minimum;
 };
 
 const toggleFields = (container, active) => {
@@ -53,35 +62,77 @@ const toggleFields = (container, active) => {
     });
 };
 
+const validateCharterReturn = () => {
+    charterReturnDate.setCustomValidity('');
+    charterReturnTime.setCustomValidity('');
+    if (serviceType.value !== 'charter' || charterTripType.value !== 'return') return;
+    if (charterDate.value && charterReturnDate.value && charterReturnDate.value < charterDate.value) {
+        charterReturnDate.setCustomValidity('Return date must be on or after the travel date.');
+    } else if (charterDate.value && charterReturnDate.value === charterDate.value && charterTime.value && charterReturnTime.value && charterReturnTime.value <= charterTime.value) {
+        charterReturnTime.setCustomValidity('Return departure time must be after the outward departure time.');
+    }
+};
+const updateCharterReturnFields = () => {
+    toggleFields(document.getElementById('charterReturnFields'), serviceType.value === 'charter' && charterTripType.value === 'return');
+    updateMinimumDate();
+    validateCharterReturn();
+};
+
+const quoteCopy = {
+    bulk: {
+        eyebrow:'Bulk haulage', heading:'Tell us what needs to move.',
+        description:'Share your load, route and preferred date to request a haulage quote. No account is required.',
+        formHeading:'Request a bulk haulage quote',
+        note:'This opens WhatsApp with your details. Send the message there to request a quote. Your move is confirmed only after our team agrees the price and availability with you.'
+    },
+    charter: {
+        eyebrow:'Bus & luxury bus charter', heading:'Plan your group journey.',
+        description:'Tell us your passenger count, route and travel dates to request a bus or luxury bus charter quote. No account is required.',
+        formHeading:'Request a charter quote',
+        note:'This opens WhatsApp with your trip details. Send the message there to request a quote. Your trip is confirmed only after our team agrees the quote, bus availability and itinerary with you.'
+    }
+};
 const updateServiceFields = () => {
     const isBulk = serviceType.value === 'bulk';
+    const isCharter = serviceType.value === 'charter';
+    const isQuote = isBulk || isCharter;
+    const copy = quoteCopy[serviceType.value];
     Object.entries(serviceFields).forEach(([service, fields]) => toggleFields(fields, service === serviceType.value));
-    toggleFields(document.getElementById('accountFields'), !isBulk);
+    toggleFields(document.getElementById('accountFields'), !isQuote);
     toggleFields(document.getElementById('registrationPlanFields'), serviceType.value === 'subscription');
+    updateCharterReturnFields();
     updateBusinessType();
+    document.getElementById('get-started-field-2').required = !isCharter;
+    document.getElementById('get-started-field-2').setCustomValidity('');
+    document.getElementById('serviceBusinessLabel').textContent = isCharter ? 'Company / group name (optional)' : 'Business name';
     // A plan chosen on the pricing page must never be applied to another service.
     if (serviceType.value !== 'subscription') selectedPlan.value = '';
     updateSelectedPlan();
-    document.getElementById('subscriptionRules').hidden = isBulk;
+    document.getElementById('subscriptionRules').hidden = isQuote;
     document.getElementById('bulkGuidance').hidden = !isBulk;
-    document.getElementById('serviceEyebrow').textContent = isBulk ? 'Bulk haulage' : 'Become a vendor';
-    document.getElementById('serviceHeading').textContent = isBulk ? 'Tell us what needs to move.' : 'Become a vendor';
-    document.getElementById('serviceDescription').textContent = isBulk
-        ? 'Share your load, route and preferred date to request a haulage quote. No account is required.'
+    document.getElementById('charterGuidance').hidden = !isCharter;
+    document.getElementById('serviceEyebrow').textContent = copy ? copy.eyebrow : 'Become a vendor';
+    document.getElementById('serviceHeading').textContent = copy ? copy.heading : 'Become a vendor';
+    document.getElementById('serviceDescription').textContent = copy ? copy.description
         : "Join Apexwings' growing network of Lagos businesses and get access to structured, subscription-based delivery support.";
-    document.getElementById('serviceFormHeading').textContent = isBulk ? 'Request a bulk haulage quote' : 'Create your vendor account';
-    document.getElementById('serviceFormDescription').textContent = isBulk
+    document.getElementById('serviceFormHeading').textContent = copy ? copy.formHeading : 'Create your vendor account';
+    document.getElementById('serviceFormDescription').textContent = isQuote
         ? 'Complete the details below, then send the prepared message to our team on WhatsApp.'
         : 'Choose your service and create your vendor account. You can sign in after registration.';
-    document.getElementById('serviceNote').textContent = isBulk
-        ? 'This opens WhatsApp with your details. Send the message there to request a quote. Your move is confirmed only after our team agrees the price and availability with you.'
+    document.getElementById('serviceNote').textContent = copy ? copy.note
         : 'Monthly subscriptions are paid upfront for the selected plan.';
-    serviceSubmit.textContent = isBulk ? 'Continue on WhatsApp ↗' : 'Create vendor account ↗';
+    serviceSubmit.textContent = isQuote ? 'Continue on WhatsApp ↗' : 'Create vendor account ↗';
     updateMinimumDate();
 };
 
 serviceType.addEventListener('change', updateServiceFields);
 bulkDate.addEventListener('focus', updateMinimumDate);
+charterDate.addEventListener('focus', updateMinimumDate);
+charterReturnDate.addEventListener('focus', updateMinimumDate);
+charterTripType.addEventListener('change', updateCharterReturnFields);
+for (const input of [charterDate, charterTime, charterReturnDate, charterReturnTime]) {
+    input.addEventListener('change', () => {updateMinimumDate(); validateCharterReturn();});
+}
 vendorForm.addEventListener('input', event => {
     if (typeof event.target.setCustomValidity === 'function') event.target.setCustomValidity('');
 });
@@ -92,12 +143,30 @@ vendorForm.addEventListener('submit', event => {
     vendorForm.querySelectorAll('input:required:not(:disabled), textarea:required:not(:disabled)').forEach(input => {
         input.setCustomValidity(input.value.trim() ? '' : 'Please enter this detail.');
     });
+    validateCharterReturn();
     if (!vendorForm.reportValidity()) return;
     const value = id => formValue(vendorForm, `#${id}`);
     const name = value('get-started-field-1');
     const businessName = value('get-started-field-2');
     const phone = value('get-started-field-3');
     const email = value('get-started-field-4');
+    if (serviceType.value === 'charter') {
+        const vehicleLabel = {bus:'Bus', luxury_bus:'Luxury bus', recommend:'Please recommend a suitable bus'}[value('charterVehicle')];
+        const isReturn = value('charterTripType') === 'return';
+        const message = [
+            'Hello ApexWings, I would like a bus charter quote.',
+            `Name: ${name}`, `Company / group: ${businessName || 'Not provided'}`, `Phone: ${phone}`, `Email: ${email}`,
+            `Passengers: ${value('charterPassengers')}`, `Preferred vehicle: ${vehicleLabel}`,
+            `Trip type: ${isReturn ? 'Return trip' : 'One-way'}`,
+            `Pickup: ${value('charterPickup')}`, `Destination: ${value('charterDestination')}`,
+            `Travel date: ${value('charterDate')}`, `Departure time (Nigeria): ${value('charterTime')}`,
+            ...(isReturn ? [`Return date: ${value('charterReturnDate')}`, `Return departure time (Nigeria): ${value('charterReturnTime')}`] : []),
+            `Luggage and special requests: ${value('charterNotes') || 'None provided'}`,
+            'Please confirm the quote, passenger capacity, bus availability and trip arrangements.'
+        ].join('\n');
+        window.location.href = `https://wa.me/2347015414492?text=${encodeURIComponent(message)}`;
+        return;
+    }
     if (serviceType.value === 'bulk') {
         const message = [
             'Hello Apexwings, I would like a bulk haulage quote.',
