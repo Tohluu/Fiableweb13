@@ -26523,5 +26523,38 @@
     "previousValue": null,
     "newValue": null,
     "note": null
+  },
+  {
+    "id": "kkRzP0zzOh_Z873P",
+    "at": "2026-12-05T09:13:32.516814+00:00",
+    "actorEmail": "toluwaloseoyinloye@gmail.com",
+    "actorRole": "owner",
+    "action": "admin_login",
+    "targetType": "admin",
+    "targetId": 2,
+    "previousValue": null,
+    "newValue": null,
+    "note": null
+  },
+  {
+    "id": "NekQ-l76d5F9FgMX",
+    "at": "2026-12-05T09:17:24.808209+00:00",
+    "actorEmail": "toluwaloseoyinloye@gmail.com",
+    "actorRole": "owner",
+    "action": "rider_bulk_assigned",
+    "targetType": "delivery",
+    "targetId": [
+      79,
+      78,
+      77,
+      76
+    ],
+    "previousValue": null,
+    "newValue": {
+      "riderId": 4,
+      "riderName": "Emmanuel",
+      "count": 4
+    },
+    "note": null
   }
 ]

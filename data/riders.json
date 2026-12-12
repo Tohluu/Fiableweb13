@@ -48,10 +48,15 @@
     "email": "emanuel@gmail.com",
     "vehicle": "Motorcycle",
     "status": "available",
-    "totalDeliveries": 1,
-    "completedDeliveries": 1,
+    "totalDeliveries": 5,
+    "completedDeliveries": 5,
     "failedDeliveries": 1,
-    "createdAt": "2026-08-16T15:00:00.042008+00:00"
+    "createdAt": "2026-08-16T15:00:00.042008+00:00",
+    "salt": "91d2364d3579c0306b97c5af1213da8b",
+    "passwordHash": "051a90fe150eb251d09b53dbf1cbc82faeb190208dbbf546b366546313f14abf",
+    "passwordResetAt": "2026-12-05T09:15:24.414623+00:00",
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-05T09:15:39.325247+00:00"
   },
   {
     "id": 5,

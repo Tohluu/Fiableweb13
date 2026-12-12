@@ -1254,5 +1254,22 @@
       "otherBusinessType": "",
       "monthlyVolume": "31\u201350"
     }
+  },
+  {
+    "id": 139,
+    "type": "vendor",
+    "createdAt": "2026-12-05T09:05:19.293303+00:00",
+    "data": {
+      "name": "Vendors",
+      "businessName": "All Business",
+      "phone": "08103694860",
+      "email": "admin@apexwingsng.com",
+      "businessAddress": "41 Solomon Okonkwo Street Unity Estate",
+      "plan": "Business",
+      "service": "subscription",
+      "businessType": "Retail",
+      "otherBusinessType": "",
+      "monthlyVolume": "76\u2013110"
+    }
   }
 ]

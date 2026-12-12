@@ -88,5 +88,41 @@
     "sent": false,
     "reason": "no_provider_configured",
     "at": "2026-11-17T19:14:05.021416+00:00"
+  },
+  {
+    "id": "uAgTnSAPDGUwuQ",
+    "event": "delivery_otp",
+    "channel": "sms",
+    "recipient": "***8629",
+    "sent": false,
+    "reason": "no_provider_configured",
+    "at": "2026-12-05T09:17:53.108213+00:00"
+  },
+  {
+    "id": "7xJr3BVPA_efMg",
+    "event": "delivery_otp",
+    "channel": "sms",
+    "recipient": "***3567",
+    "sent": false,
+    "reason": "no_provider_configured",
+    "at": "2026-12-05T09:18:31.442895+00:00"
+  },
+  {
+    "id": "F6oSQh5-6KIWEA",
+    "event": "delivery_otp",
+    "channel": "sms",
+    "recipient": "***5948",
+    "sent": false,
+    "reason": "no_provider_configured",
+    "at": "2026-12-05T09:18:47.680594+00:00"
+  },
+  {
+    "id": "2Ie8dX55HxvEvQ",
+    "event": "delivery_otp",
+    "channel": "sms",
+    "recipient": "***9446",
+    "sent": false,
+    "reason": "no_provider_configured",
+    "at": "2026-12-05T09:19:01.318133+00:00"
   }
 ]

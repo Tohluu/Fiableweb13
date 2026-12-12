@@ -66,7 +66,9 @@ stay in sync. Switching modes does not change authentication or application data
 ## Careers and rider applications
 
 Open `careers.html` from the public navigation or footer. Apexwings accepts rider
-applications from all areas of Lagos, provides motorcycles and requires a guarantor.
+applications from all areas of Lagos. Riders must have their own motorcycles and
+provide a guarantor. Riders keep 85% of each assigned delivery fee; Apexwings
+receives 15%.
 The page states that there are no other current vacancies. The contact page links
 prospective riders directly to this form.
 

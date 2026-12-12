@@ -156,5 +156,20 @@
     "plan": "Basic",
     "paymentStatus": "pending",
     "createdAt": "2026-11-16T20:55:09.700940+00:00"
+  },
+  {
+    "subscriberId": "FL-SUB-0014",
+    "email": "admin@apexwingsng.com",
+    "name": "Vendors",
+    "phone": "08103694860",
+    "businessType": "Retail",
+    "businessName": "All Business",
+    "businessAddress": "41 Solomon Okonkwo Street Unity Estate",
+    "salt": "a8ca3fa6827bc9b762d8a12e2d75d7b4",
+    "passwordHash": "2cbb281022d2275956cc262fcb84cb4818c54c979a6739f90cf76c35ae3fe776",
+    "plan": "Business",
+    "paymentStatus": "paid",
+    "createdAt": "2026-12-05T09:05:19.287183+00:00",
+    "paidAt": "2026-12-05T09:05:40.729032+00:00"
   }
 ]

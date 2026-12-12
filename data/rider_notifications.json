@@ -428,5 +428,45 @@
     "orderId": 75,
     "read": false,
     "createdAt": "2026-11-17T19:08:25.178503+00:00"
+  },
+  {
+    "id": "3AYvZhv4BR-wL6pS",
+    "riderId": 4,
+    "type": "order_assigned",
+    "title": "New Delivery Assigned",
+    "message": "Order #79 has been assigned to you.",
+    "orderId": 79,
+    "read": false,
+    "createdAt": "2026-12-05T09:17:24.604661+00:00"
+  },
+  {
+    "id": "e-2QElGBuS5EUM_2",
+    "riderId": 4,
+    "type": "order_assigned",
+    "title": "New Delivery Assigned",
+    "message": "Order #78 has been assigned to you.",
+    "orderId": 78,
+    "read": false,
+    "createdAt": "2026-12-05T09:17:24.690667+00:00"
+  },
+  {
+    "id": "l3bdFs0m9NN6jzMq",
+    "riderId": 4,
+    "type": "order_assigned",
+    "title": "New Delivery Assigned",
+    "message": "Order #77 has been assigned to you.",
+    "orderId": 77,
+    "read": false,
+    "createdAt": "2026-12-05T09:17:24.741436+00:00"
+  },
+  {
+    "id": "v2MZBNU1U2qoZ7Ru",
+    "riderId": 4,
+    "type": "order_assigned",
+    "title": "New Delivery Assigned",
+    "message": "Order #76 has been assigned to you.",
+    "orderId": 76,
+    "read": false,
+    "createdAt": "2026-12-05T09:17:24.762580+00:00"
   }
 ]

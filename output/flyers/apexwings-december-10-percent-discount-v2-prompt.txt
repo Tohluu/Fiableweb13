@@ -1,0 +1,1 @@
+Built-in image_gen edit. Replace the date pill text with exactly Dec 1st - 5th. Preserve all other design, imagery, branding, copy and contact details.

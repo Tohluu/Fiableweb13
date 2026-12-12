@@ -46,5 +46,17 @@
     "paidAt": "2026-11-17T19:07:10.745379+00:00",
     "periodStart": "2026-11-17T19:07:10.745379+00:00",
     "periodEnd": "2026-12-17T19:07:10.745379+00:00"
+  },
+  {
+    "id": "SUB-00005",
+    "email": "admin@apexwingsng.com",
+    "subscriberId": "FL-SUB-0014",
+    "plan": "Business",
+    "amount": 143000,
+    "unitsAllocated": 110,
+    "paymentStatus": "paid",
+    "paidAt": "2026-12-05T09:05:40.729032+00:00",
+    "periodStart": "2026-12-05T09:05:40.729032+00:00",
+    "periodEnd": "2027-01-04T09:05:40.729032+00:00"
   }
 ]
